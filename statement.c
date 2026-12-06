@@ -12,7 +12,12 @@ Statement *new_print_var_statement(char *var_name) {
   }
 
   statement->type = STATEMENT_PRINT_VAR;
-  statement->u.var_name = var_name;
+  statement->u.var_name = strdup(var_name);
+  if (statement->u.var_name == NULL) {
+    perror("strdup");
+    free(statement);
+    return NULL;
+  }
 
   return statement;
 }
@@ -25,7 +30,12 @@ Statement *new_get_input_statement(char *var_name) {
   }
 
   statement->type = STATEMENT_GET_INPUT;
-  statement->u.var_name = var_name;
+  statement->u.var_name = strdup(var_name);
+  if (statement->u.var_name == NULL) {
+    perror("strdup");
+    free(statement);
+    return NULL;
+  }
 
   return statement;
 }
@@ -38,7 +48,12 @@ Statement *new_print_str_statement(char *str_to_print) {
   }
 
   statement->type = STATEMENT_PRINT_STR;
-  statement->u.str_to_print = str_to_print;
+  statement->u.str_to_print = strdup(str_to_print);
+  if (statement->u.str_to_print == NULL) {
+    perror("strdup");
+    free(statement);
+    return NULL;
+  }
 
   return statement;
 }
@@ -51,7 +66,12 @@ Statement *new_assign_var_statement(char *var_name, Expression *exp) {
   }
 
   statement->type = STATEMENT_ASSIGN_VAR;
-  statement->u.assign_statement.var_name = var_name;
+  statement->u.assign_statement.var_name = strdup(var_name);
+  if (statement->u.assign_statement.var_name == NULL) {
+    perror("strdup");
+    free(statement);
+    return NULL;
+  }
   statement->u.assign_statement.exp = exp;
 
   return statement;
@@ -65,7 +85,12 @@ Statement *new_call_proc_statement(char *procedure_name) {
   }
 
   statement->type = STATEMENT_CALL_PROC;
-  statement->u.procedure_name = procedure_name;
+  statement->u.procedure_name = strdup(procedure_name);
+  if (statement->u.procedure_name == NULL) {
+    perror("strdup");
+    free(statement);
+    return NULL;
+  }
 
   return statement;
 }
@@ -93,10 +118,10 @@ void free_statement(Statement *statement) {
       free(statement->u.procedure_name);
       break;
     case STATEMENT_IF:
-      // TODO: free if statement fields when implemented
+      /* TODO: free if statement fields when implemented */
       break;
     case STATEMENT_WHILE:
-      // TODO: free while statement fields when implemented
+      /* TODO: free while statement fields when implemented */
       break;
   }
 
