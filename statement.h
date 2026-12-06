@@ -45,4 +45,7 @@ Statement *new_print_str_statement(char *str_to_print);
 Statement *new_assign_var_statement(char *var_name, Expression *exp);
 Statement *new_call_proc_statement(char *procedure_name);
 
+void free_statement(Statement *statement);
+void print_statement(Statement *statement, int indent);
+
 #endif // STATEMENT_H

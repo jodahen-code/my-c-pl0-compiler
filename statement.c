@@ -69,3 +69,109 @@ Statement *new_call_proc_statement(char *procedure_name) {
 
   return statement;
 }
+
+void free_statement(Statement *statement) {
+  if (statement == NULL) {
+    return;
+  }
+
+  switch (statement->type) {
+    case STATEMENT_PRINT_VAR:
+      free(statement->u.var_name);
+      break;
+    case STATEMENT_GET_INPUT:
+      free(statement->u.var_name);
+      break;
+    case STATEMENT_PRINT_STR:
+      free(statement->u.str_to_print);
+      break;
+    case STATEMENT_ASSIGN_VAR:
+      free(statement->u.assign_statement.var_name);
+      free_expression(statement->u.assign_statement.exp);
+      break;
+    case STATEMENT_CALL_PROC:
+      free(statement->u.procedure_name);
+      break;
+    case STATEMENT_IF:
+      // TODO: free if statement fields when implemented
+      break;
+    case STATEMENT_WHILE:
+      // TODO: free while statement fields when implemented
+      break;
+  }
+
+  free(statement);
+}
+
+void print_statement(Statement *statement, int indent) {
+  if (statement == NULL) {
+    return;
+  }
+
+  // Print indent for the statement type line
+  for (int i = 0; i < indent; i++) {
+    printf("  ");
+  }
+
+  // Print statement type
+  switch (statement->type) {
+    case STATEMENT_PRINT_VAR:
+      printf("print var statement:\n");
+      break;
+    case STATEMENT_GET_INPUT:
+      printf("get input statement:\n");
+      break;
+    case STATEMENT_PRINT_STR:
+      printf("print string statement:\n");
+      break;
+    case STATEMENT_ASSIGN_VAR:
+      printf("assign statement:\n");
+      break;
+    case STATEMENT_CALL_PROC:
+      printf("call procedure statement:\n");
+      break;
+    case STATEMENT_IF:
+      printf("if statement:\n");
+      break;
+    case STATEMENT_WHILE:
+      printf("while statement:\n");
+      break;
+  }
+
+  // Print type-specific info with one more indent
+  int next_indent = indent + 1;
+
+  for (int i = 0; i < next_indent; i++) {
+    printf("  ");
+  }
+
+  switch (statement->type) {
+    case STATEMENT_PRINT_VAR:
+      printf("var: \"%s\"\n", statement->u.var_name);
+      break;
+    case STATEMENT_GET_INPUT:
+      printf("var: \"%s\"\n", statement->u.var_name);
+      break;
+    case STATEMENT_PRINT_STR:
+      printf("string to print: \"%s\"\n", statement->u.str_to_print);
+      break;
+    case STATEMENT_ASSIGN_VAR:
+      printf("var: \"%s\"\n", statement->u.assign_statement.var_name);
+      
+      for (int i = 0; i < next_indent; i++) {
+        printf("  ");
+      }
+      printf("expression:\n");
+      print_expression(statement->u.assign_statement.exp, next_indent);
+      break;
+    case STATEMENT_CALL_PROC:
+      printf("procedure name: \"%s\"\n", statement->u.procedure_name);
+      break;
+    case STATEMENT_IF:
+      // TODO: print if statement info when implemented
+      break;
+    case STATEMENT_WHILE:
+      // TODO: print while statement info when implemented
+      break;
+  }
+}
