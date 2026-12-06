@@ -34,11 +34,15 @@ typedef struct Statement {
 } Statement;
 
 typedef struct StatementList {
-  Statement *procedure;
+  Statement *statement;
   struct StatementList *prev; /* needed for a doubly-linked list only */
   struct StatementList *next; /* needed for singly- or doubly-linked lists */
 } StatementList;
 
-
+Statement *new_print_var_statement(char *var_name);
+Statement *new_get_input_statement(char *var_name);
+Statement *new_print_str_statement(char *str_to_print);
+Statement *new_assign_var_statement(char *var_name, Expression *exp);
+Statement *new_call_proc_statement(char *procedure_name);
 
 #endif // STATEMENT_H
