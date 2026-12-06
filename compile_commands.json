@@ -1,0 +1,38 @@
+[
+  {
+    "file": "astnode.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "astnode.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
+  },
+  {
+    "file": "lex.yy.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "lex.yy.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
+  },
+  {
+    "file": "grammar.tab.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "grammar.tab.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
+  }
+]

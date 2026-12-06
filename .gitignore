@@ -10,6 +10,7 @@ grammar.tab.h
 *.obj
 
 # Executables
+out/
 *.out
 a.out
 beleg
