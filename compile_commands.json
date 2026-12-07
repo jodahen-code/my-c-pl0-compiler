@@ -12,6 +12,18 @@
     "output": "out/koma"
   },
   {
+    "file": "condition.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "condition.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
+  },
+  {
     "file": "procedure.c",
     "arguments": [
       "/usr/bin/gcc",

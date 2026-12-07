@@ -1,7 +1,7 @@
 beleg: compile_commands.json out
 	bison -d grammar.y
 	flex lexer.l
-	gcc -g variable.c procedure.c statement.c program.c stringlist.c block.c expression.c lex.yy.c grammar.tab.c -o out/koma
+	gcc -g variable.c condition.c procedure.c statement.c program.c stringlist.c block.c expression.c lex.yy.c grammar.tab.c -o out/koma
 	./out/koma
 
 

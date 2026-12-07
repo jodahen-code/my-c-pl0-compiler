@@ -6,6 +6,7 @@
 #include "variable.h"
 #include "block.h"
 #include "expression.h"
+#include "condition.h"
 }
 
 %{
@@ -49,6 +50,7 @@ Program *program;
   Procedure *procedure;
   StatementList *statement_list;
   Expression *expression;
+  Condition *condition;
 }
 
 %type <program> program
@@ -60,6 +62,7 @@ Program *program;
 %type <procedure>  PROCEDURE_definition
 %type <statement_list>  statement_list statement
 %type <expression>  expression
+%type <condition> condition
 %token <string_val> IDENT STRING_LITERAL
 %token <int_val> NUMBER
 
@@ -394,10 +397,12 @@ statement:
          }
          | IF condition THEN statement
          {
+          // TODO: implement if statement with condition
           $$ = NULL;
          }
          | WHILE condition DO statement
          {
+         // TODO: implement while statement with condition
          $$ = NULL;
          }
          ;
@@ -431,12 +436,19 @@ expression:
           ;
 
 condition: ODD expression
-         | expression '=' expression // return the type of condition needed
+          { $$ = new_condition(BOOL_OP_ODD, NULL, $2); }
+         | expression '=' expression
+          { $$ = new_condition(BOOL_OP_EQUALS, $1, $3); }
          | expression '#' expression
+          { $$ = new_condition(BOOL_OP_NOT_EQUALS, $1, $3); }
          | expression '<' expression
+          { $$ = new_condition(BOOL_OP_LOWER, $1, $3); }
          | expression '>' expression
+          { $$ = new_condition(BOOL_OP_GREATER, $1, $3); }
          | expression '<' '=' expression
+          { $$ = new_condition(BOOL_OP_LOWER_EQ, $1, $4); }
          | expression '>' '=' expression
+          { $$ = new_condition(BOOL_OP_GREATER_EQ, $1, $4); }
          ;
 
 %%
