@@ -1,5 +1,17 @@
 [
   {
+    "file": "symboltable.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "symboltable.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
+  },
+  {
     "file": "variable.c",
     "arguments": [
       "/usr/bin/gcc",

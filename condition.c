@@ -3,7 +3,6 @@
 
 #include "condition.h"
 #include "utils.h"
-#include "utlist.h"
 
 Condition *new_condition(BoolOp op, Expression *left, Expression *right) {
   Condition *condition = malloc(sizeof(Condition));

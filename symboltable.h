@@ -14,7 +14,7 @@ typedef struct ProcedureInfo ProcedureInfo;
 
 typedef enum Type { TYPE_INT } Type;
 
-typedef const char* Identifier;
+typedef char* Identifier;
 
 typedef struct VariableHashEntry {
   Identifier name; // key
@@ -38,5 +38,7 @@ typedef struct SymbolTable {
 } SymbolTable;
 
 SymbolTable *new_symbol_table_from_program_ast(Program *program);
+void free_symbol_table(SymbolTable *table);
+void print_symbol_table(SymbolTable *table, int indent);
 
 #endif // SYMBOLTABLE_H

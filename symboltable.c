@@ -8,24 +8,29 @@
 #include <stdlib.h>
 #include <string.h>
 
-SymbolTable *new_symbol_table_from_block(Block *block);
+SymbolTable *new_symbol_table_from_block(Block *block,
+                                         SymbolTable *outer_scope);
 void exit_with_error_if_ident_already_defined(SymbolTable *table,
                                               Identifier ident);
 
 SymbolTable *new_symbol_table_from_program_ast(Program *program) {
-  return new_symbol_table_from_block(program->main_block);
+  return new_symbol_table_from_block(program->main_block, NULL);
 }
 
-SymbolTable *new_symbol_table_from_block(Block *block) {
+SymbolTable *new_symbol_table_from_block(Block *block,
+                                         SymbolTable *outer_scope) {
   SymbolTable *local_table = malloc(sizeof(SymbolTable));
+  local_table->outer_scope = outer_scope;
+  local_table->procedures_hashmap = NULL;
+  local_table->variables_hashmap = NULL;
 
   // AST stuff
   VariableList *curr_var, *var_list_head = block->variable_list_head;
   ProcedureList *curr_proc, *proc_list_head = block->procedure_list_head;
 
   // hash stuff
-  VariableHashEntry *new_var_entry; 
-  ProcHashEntry *new_proc_entry; 
+  VariableHashEntry *new_var_entry;
+  ProcHashEntry *new_proc_entry;
 
   Identifier ident;
 
@@ -41,7 +46,7 @@ SymbolTable *new_symbol_table_from_block(Block *block) {
       exit(-1);
     }
 
-    new_var_entry->name = curr_var->variable->name;
+    new_var_entry->name = strdup(curr_var->variable->name); // copy
     new_var_entry->is_const = curr_var->variable->is_const;
     new_var_entry->is_initialized = curr_var->variable->is_initialized;
     new_var_entry->type = TYPE_INT; // We only have int atm
@@ -62,9 +67,11 @@ SymbolTable *new_symbol_table_from_block(Block *block) {
       exit(-1);
     }
 
-    new_proc_entry->name = ident;
+    new_proc_entry->name = strdup(ident); // copy
+
+    // give reference to outer scope
     new_proc_entry->local_table =
-        new_symbol_table_from_block(curr_proc->procedure->block);
+        new_symbol_table_from_block(curr_proc->procedure->block, local_table);
 
     HASH_ADD_KEYPTR(hh, local_table->procedures_hashmap, new_proc_entry->name,
                     strlen(new_proc_entry->name), new_proc_entry);
@@ -104,5 +111,59 @@ void exit_with_error_if_ident_already_defined(SymbolTable *table,
   }
 }
 
+void free_symbol_table(SymbolTable *table) {
+  if (!table)
+    return;
 
+  // Free variable entries
+  VariableHashEntry *var_entry, *tmp_var;
+  HASH_ITER(hh, table->variables_hashmap, var_entry, tmp_var) {
+    HASH_DEL(table->variables_hashmap, var_entry);
+    // name is the only owned heap data
+    free(var_entry->name);
+    free(var_entry);
+  }
 
+  // Free procedure entries and recursively free their symbol tables
+  ProcHashEntry *proc_entry, *tmp_proc;
+  HASH_ITER(hh, table->procedures_hashmap, proc_entry, tmp_proc) {
+    HASH_DEL(table->procedures_hashmap, proc_entry);
+    // name is owned
+    free(proc_entry->name);
+    // recursively free the procedure's local symbol table
+    free_symbol_table(proc_entry->local_table);
+    free(proc_entry);
+  }
+
+  // Free itself
+  free(table);
+}
+
+void print_symbol_table(SymbolTable *table, int indent) {
+  if (!table) {
+    printf("%*sNULL symbol table\n", indent, "");
+    return;
+  }
+
+  // Print outer scope info
+  if (table->outer_scope) {
+    printf("%*sSymbol Table (scope level %d):\n", indent, "", indent / 2);
+  } else {
+    printf("%*sGlobal Symbol Table:\n", indent, "");
+  }
+
+  // Print variables
+  VariableHashEntry *var_entry, *tmp_var;
+  HASH_ITER(hh, table->variables_hashmap, var_entry, tmp_var) {
+    printf("%*s  Variable: %s (%s%stype: int)\n",
+           indent, "", var_entry->name, var_entry->is_const ? "const, " : "",
+           var_entry->is_initialized ? "initialized, " : "");
+  }
+
+  // Print procedures
+  ProcHashEntry *proc_entry, *tmp_proc;
+  HASH_ITER(hh, table->procedures_hashmap, proc_entry, tmp_proc) {
+    printf("%*s  Procedure: %s\n", indent, "", proc_entry->name);
+    print_symbol_table(proc_entry->local_table, indent + 2);
+  }
+}

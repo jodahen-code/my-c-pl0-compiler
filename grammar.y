@@ -480,9 +480,11 @@ int main() {
       SymbolTable* table = new_symbol_table_from_program_ast(program);
 
       // next steps with symbol table...
+      print_symbol_table(table, 0);
       
       // generateCode(root);
       free_program(program);
+      free_symbol_table(table);
     }
     yy_delete_buffer(b);
   }
