@@ -3,8 +3,11 @@
 
 #include <stdbool.h>
 #include "expression.h"
-#include "utlist.h"
+#include "condition.h"
 
+
+// forward decl
+typedef struct StatementList StatementList;
 
 typedef enum {
   STATEMENT_PRINT_EXPRESSION_VAL,
@@ -28,8 +31,10 @@ typedef struct Statement {
       Expression *exp; 
     } assign_statement;
     char *procedure_name; // for call procedure statement 
-	
-// TODO: if and while statements
+    struct {
+      Condition *condition;
+      StatementList *statement_list;
+    } control_flow; // for if and while
   } u;
 } Statement;
 
@@ -47,9 +52,12 @@ Statement *new_get_input_statement(char *var_name);
 Statement *new_print_str_statement(char *str_to_print);
 Statement *new_assign_var_statement(char *var_name, Expression *exp);
 Statement *new_call_proc_statement(char *procedure_name);
+Statement *new_if_statement(Condition *condition, StatementList *statement_list);
+Statement *new_while_statement(Condition *condition, StatementList *statement_list);
 
 void free_statement_list(StatementList *list_head);
 void free_statement(Statement *statement);
 void print_statement(Statement *statement, int indent);
+void print_statement_list(StatementList *list_head, int indent);
 
 #endif // STATEMENT_H

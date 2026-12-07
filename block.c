@@ -1,10 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "utlist.h"
 #include "block.h"
 #include "procedure.h"
 #include "utils.h"
+#include "utlist.h"
 
 Block *new_block(VariableList *var_list_head, ProcedureList *proc_list_head,
                  StatementList *st_list_head) {
@@ -39,14 +39,5 @@ void print_block(Block *block, int indent) {
     print_procedure(curr_proc->procedure, 0);
   }
 
-  // print statement list
-  if (block->statement_list_head == NULL) {
-    print_indent(indent + 1);
-    printf("no statements\n");
-  } else {
-    StatementList *curr_st;
-    DL_FOREACH(block->statement_list_head, curr_st) {
-      print_statement(curr_st->statement, indent + 1);
-    }
-  }
+  print_statement_list(block->statement_list_head, indent + 1);
 }

@@ -1,10 +1,13 @@
+#include "statement.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "condition.h"
 #include "expression.h"
-#include "statement.h"
 #include "utils.h"
+#include "utlist.h"
 
 Statement *new_print_expression_val(Expression *expression) {
   Statement *statement = malloc(sizeof(Statement));
@@ -92,6 +95,36 @@ Statement *new_call_proc_statement(char *procedure_name) {
   return statement;
 }
 
+Statement *new_if_statement(Condition *condition,
+                            StatementList *statement_list) {
+  Statement *statement = malloc(sizeof(Statement));
+  if (statement == NULL) {
+    perror("malloc");
+    return NULL;
+  }
+
+  statement->type = STATEMENT_IF;
+  statement->u.control_flow.condition = condition;
+  statement->u.control_flow.statement_list = statement_list;
+
+  return statement;
+}
+
+Statement *new_while_statement(Condition *condition,
+                               StatementList *statement_list) {
+  Statement *statement = malloc(sizeof(Statement));
+  if (statement == NULL) {
+    perror("malloc");
+    return NULL;
+  }
+
+  statement->type = STATEMENT_WHILE;
+  statement->u.control_flow.condition = condition;
+  statement->u.control_flow.statement_list = statement_list;
+
+  return statement;
+}
+
 void free_statement(Statement *statement) {
   if (statement == NULL) {
     return;
@@ -115,10 +148,12 @@ void free_statement(Statement *statement) {
     free(statement->u.procedure_name);
     break;
   case STATEMENT_IF:
-    /* TODO: free if statement fields when implemented */
+    free_condition(statement->u.control_flow.condition);
+    free_statement_list(statement->u.control_flow.statement_list);
     break;
   case STATEMENT_WHILE:
-    /* TODO: free while statement fields when implemented */
+    free_condition(statement->u.control_flow.condition);
+    free_statement_list(statement->u.control_flow.statement_list);
     break;
   }
 
@@ -182,10 +217,22 @@ void print_statement(Statement *statement, int indent) {
     printf("procedure name: \"%s\"\n", statement->u.procedure_name);
     break;
   case STATEMENT_IF:
-    // TODO: print if statement info when implemented
+    print_indent(next_indent);
+    printf("condition:\n");
+    print_condition(statement->u.control_flow.condition, next_indent + 1);
+    print_indent(next_indent);
+    printf("body:\n");
+    print_statement_list(statement->u.control_flow.statement_list,
+                         next_indent + 1);
     break;
   case STATEMENT_WHILE:
-    // TODO: print while statement info when implemented
+    print_indent(next_indent);
+    printf("condition:\n");
+    print_condition(statement->u.control_flow.condition, next_indent + 1);
+    print_indent(next_indent);
+    printf("body:\n");
+    print_statement_list(statement->u.control_flow.statement_list,
+                         next_indent + 1);
     break;
   }
 }
@@ -200,7 +247,20 @@ void free_statement_list(StatementList *list_head) {
 }
 
 StatementList *new_statement_list_item(Statement *statement) {
-	StatementList *item = malloc(sizeof(StatementList));
-	item->statement = statement;
-	return item;
+  StatementList *item = malloc(sizeof(StatementList));
+  item->statement = statement;
+  return item;
+}
+
+void print_statement_list(StatementList *list_head, int indent) {
+  // print statement list
+  if (list_head == NULL) {
+    print_indent(indent);
+    printf("no statements\n");
+  } else {
+    StatementList *curr_st;
+    DL_FOREACH(list_head, curr_st) {
+      print_statement(curr_st->statement, indent);
+    }
+  }
 }

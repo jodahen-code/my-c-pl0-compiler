@@ -397,13 +397,17 @@ statement:
          }
          | IF condition THEN statement
          {
-          // TODO: implement if statement with condition
-          $$ = NULL;
+          Statement *st = new_if_statement($2, $4);
+          StatementList* list_head = NULL;
+          DL_APPEND(list_head, new_statement_list_item(st));
+          $$ = list_head;
          }
          | WHILE condition DO statement
          {
-         // TODO: implement while statement with condition
-         $$ = NULL;
+          Statement *st = new_while_statement($2, $4);
+          StatementList* list_head = NULL;
+          DL_APPEND(list_head, new_statement_list_item(st));
+          $$ = list_head;
          }
          ;
 
