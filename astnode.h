@@ -1,13 +1,11 @@
+
 #ifndef ASTNODE_H
 #define ASTNODE_H
 
 #include <stdbool.h>
-#include <stdio.h>
-#include <stdlib.h>
+#include "statement.h"
 
 // typedef enum { NODE_TRUE, NODE_FALSE, NODE_AND, NODE_OR, NODE_NOT } NodeType;
-
-// TODO: statement struct. There are different kinds of statements. Unionize.
 
 // TODO: expression struct
 // TODO: condition struct
@@ -54,19 +52,16 @@ typedef struct ProcedureList {
   struct ProcedureList *next; /* needed for singly- or doubly-linked lists */
 } ProcedureList;
 
-
 typedef struct Block {
   // list of Variables
   VariableList *variable_list_head;
   ProcedureList *procedure_list_head;
-
-  // TODO: list of statements
-  //
+  StatementList *statement_list_head;
 } Block;
 
 Procedure *new_procedure(char *name, Block *block);
 
-Block *new_block(VariableList *var_list_head, ProcedureList *proc_list_head);
+Block *new_block(VariableList *var_list_head, ProcedureList *proc_list_head, StatementList *st_list_head);
 VariableList *new_empty_variable_list();
 void append_to_list();
 

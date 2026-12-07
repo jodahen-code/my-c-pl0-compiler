@@ -4,6 +4,8 @@
 #include <string.h>
 
 #include "astnode.h"
+#include "statement.h"
+#include "utils.h"
 #include "utlist.h"
 
 // static int top = 0; maybe use for register stack handling
@@ -16,11 +18,13 @@ Procedure *new_procedure(char *name, Block *block) {
   return procedure;
 }
 
-Block *new_block(VariableList *var_list_head, ProcedureList *proc_list_head) {
+Block *new_block(VariableList *var_list_head, ProcedureList *proc_list_head,
+                 StatementList *st_list_head) {
   Block *block = malloc(sizeof(Block));
 
   block->variable_list_head = var_list_head;
-block->procedure_list_head = proc_list_head;
+  block->procedure_list_head = proc_list_head;
+  block->statement_list_head = st_list_head;
 
   return block;
 }
@@ -76,22 +80,29 @@ void print_block(Block *block, int indent) {
   if (block == NULL) {
     return;
   }
-  for (int i = 0; i < indent; i++)
-    printf("  ");
+  print_indent(indent);
 
   printf("Block\n");
   print_variable_list(block->variable_list_head, indent + 1);
 
   ProcedureList *curr_proc;
   DL_FOREACH(block->procedure_list_head, curr_proc) {
-    for (int i = 0; i < indent+1; i++)
-      printf("  ");
+    print_indent(indent + 1);
 
     printf("procedure %s\n", curr_proc->procedure->name);
     print_block(curr_proc->procedure->block, indent + 1);
   }
 
-  // TODO: print statement nodes
+  // print statement list
+  if (block->statement_list_head == NULL) {
+    print_indent(indent + 1);
+    printf("no statements\n");
+  } else {
+    StatementList *curr_st;
+    DL_FOREACH(block->statement_list_head, curr_st) {
+      print_statement(curr_st->statement, indent + 1);
+    }
+  }
 }
 
 void print_variable_list(VariableList *list_head, int indent) {
