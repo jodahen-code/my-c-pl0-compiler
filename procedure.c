@@ -16,7 +16,7 @@ Procedure *new_procedure(char *name, Block *block) {
 
 void free_procedure(Procedure *procedure) {
   free(procedure->name);
-  // free_block(procedure->block); - block is freed via procedure_list iteration
+  free_block(procedure->block);
   free(procedure);
 }
 
