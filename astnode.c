@@ -4,7 +4,6 @@
 #include <string.h>
 
 #include "astnode.h"
-#include "statement.h"
 #include "utils.h"
 #include "utlist.h"
 
@@ -168,6 +167,7 @@ void free_procedure_list(ProcedureList *list_head) {
 void free_block(Block *block) {
   free_variable_list(block->variable_list_head);
   free_procedure_list(block->procedure_list_head);
+  free_statement_list(block->statement_list_head);
   free(block);
 }
 

@@ -190,6 +190,14 @@ void print_statement(Statement *statement, int indent) {
   }
 }
 
+void free_statement_list(StatementList *list_head) {
+  StatementList *curr, *tmp;
+  DL_FOREACH_SAFE(list_head, curr, tmp) {
+    DL_DELETE(list_head, curr);
+    free_statement(curr->statement);
+    free(curr);
+  }
+}
 
 StatementList *new_statement_list_item(Statement *statement) {
 	StatementList *item = malloc(sizeof(StatementList));
