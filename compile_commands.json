@@ -34,5 +34,29 @@
     ],
     "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
     "output": "out/koma"
+  },
+  {
+    "file": "statement.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "statement.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
+  },
+  {
+    "file": "expression.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "expression.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
   }
 ]
