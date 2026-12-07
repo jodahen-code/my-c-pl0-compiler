@@ -16,6 +16,7 @@
 #include <stdbool.h>
 #include "utlist.h"
 #include "program.h"
+#include "symboltable.h"
 
 
 void yyerror(const char *s);
@@ -473,7 +474,13 @@ int main() {
     /* Jede Zeile aus String parsen */
     struct yy_buffer_state *b = yy_scan_string(buffer);
     if (yyparse() == 0) {
-      print_program(program);
+      // print_program(program);
+
+      
+      SymbolTable* table = new_symbol_table_from_program_ast(program);
+
+      // next steps with symbol table...
+      
       // generateCode(root);
       free_program(program);
     }

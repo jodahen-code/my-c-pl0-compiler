@@ -1,0 +1,42 @@
+#ifndef SYMBOLTABLE_H
+#define SYMBOLTABLE_H
+
+// notes
+// typen gibt es hier nicht wirklich. nur int
+
+#include "program.h"
+#include "uthash.h"
+#include <stdbool.h>
+
+// forward declarations
+typedef struct SymbolTable SymbolTable;
+typedef struct ProcedureInfo ProcedureInfo;
+
+typedef enum Type { TYPE_INT } Type;
+
+typedef const char* Identifier;
+
+typedef struct VariableHashEntry {
+  Identifier name; // key
+  bool is_const;
+  bool is_initialized;
+  Type type;
+  UT_hash_handle hh;
+} VariableHashEntry;
+
+typedef struct ProcHashEntry {
+  Identifier name; // key
+  SymbolTable *local_table;
+  UT_hash_handle hh;
+} ProcHashEntry;
+
+
+typedef struct SymbolTable {
+  SymbolTable *outer_scope; // as a pointer to mimic optional with NULL
+  VariableHashEntry *variables_hashmap; 
+  ProcHashEntry *procedures_hashmap;
+} SymbolTable;
+
+SymbolTable *new_symbol_table_from_program_ast(Program *program);
+
+#endif // SYMBOLTABLE_H
