@@ -6,7 +6,6 @@
 #include "utlist.h"
 
 
-
 typedef enum {
   STATEMENT_PRINT_EXPRESSION_VAL,
   STATEMENT_GET_INPUT,

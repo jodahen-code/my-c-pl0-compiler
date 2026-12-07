@@ -1,11 +1,20 @@
+
+%code requires {
+#include "program.h"
+#include "procedure.h"
+#include "stringlist.h"
+#include "variable.h"
+#include "block.h"
+#include "expression.h"
+}
+
 %{
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 #include "utlist.h"
-#include "astnode.h"
-#include "expression.h"
+#include "program.h"
 
 
 void yyerror(const char *s);
@@ -133,7 +142,7 @@ const_initializations:
                         /* returns a Variable list from $2. the variables were created and given a value. 
                           * we will run through the list and set every varibale to be const
                           * */
-                        make_all_variables_const($2);
+                        make_all_variables_in_list_const($2);
                         $$ = $2;
                      }
          ;
@@ -448,9 +457,9 @@ int main() {
     /* Jede Zeile aus String parsen */
     struct yy_buffer_state *b = yy_scan_string(buffer);
     if (yyparse() == 0) {
-      print_program_AST(program);
+      print_program(program);
       // generateCode(root);
-      free_program_AST(program);
+      free_program(program);
     }
     yy_delete_buffer(b);
   }

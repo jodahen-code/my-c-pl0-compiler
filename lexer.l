@@ -1,7 +1,6 @@
 %{
-#include "astnode.h"
-#include "grammar.tab.h"
 #include <stdlib.h>
+#include "grammar.tab.h"
 void yyerror(char *);
 %}
 
@@ -15,12 +14,12 @@ void yyerror(char *);
 "begin"     { return BLOCK_BEGIN; }
 "end"     { return BLOCK_END; }
 "call"     { return CALL; }
-"procedure" {return PROCEDURE;}
-"if" {return IF;}
-"then" {return THEN;}
-"while" {return WHILE;}
-"do" {return DO;}
-"odd" {return ODD;}
+"procedure" { return PROCEDURE;}
+"if" { return IF;}
+"then" { return THEN;}
+"while" { return WHILE;}
+"do" { return DO;}
+"odd" { return ODD;}
 [a-zA-Z][a-zA-Z0-9_]* { 
   yylval.string_val = strndup(yytext, yyleng); // duplicate string into yylval NEEDS TO BE FREED
   return IDENT;

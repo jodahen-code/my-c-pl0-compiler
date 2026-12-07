@@ -1,10 +1,82 @@
 [
   {
-    "file": "astnode.c",
+    "file": "variable.c",
     "arguments": [
       "/usr/bin/gcc",
       "-g",
-      "astnode.c",
+      "variable.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
+  },
+  {
+    "file": "procedure.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "procedure.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
+  },
+  {
+    "file": "statement.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "statement.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
+  },
+  {
+    "file": "program.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "program.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
+  },
+  {
+    "file": "stringlist.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "stringlist.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
+  },
+  {
+    "file": "block.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "block.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
+  },
+  {
+    "file": "expression.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "expression.c",
       "-o",
       "out/koma"
     ],
@@ -29,30 +101,6 @@
       "/usr/bin/gcc",
       "-g",
       "grammar.tab.c",
-      "-o",
-      "out/koma"
-    ],
-    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
-  },
-  {
-    "file": "statement.c",
-    "arguments": [
-      "/usr/bin/gcc",
-      "-g",
-      "statement.c",
-      "-o",
-      "out/koma"
-    ],
-    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
-  },
-  {
-    "file": "expression.c",
-    "arguments": [
-      "/usr/bin/gcc",
-      "-g",
-      "expression.c",
       "-o",
       "out/koma"
     ],
