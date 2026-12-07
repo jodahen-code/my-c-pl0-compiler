@@ -5,6 +5,8 @@
 #include <stdbool.h>
 #include "utlist.h"
 #include "astnode.h"
+
+
 void yyerror(const char *s);
 int yylex(void);
 struct yy_buffer_state *yy_scan_string(char *str);
@@ -35,6 +37,8 @@ Program *program;
   StringList *string_list;
   ProcedureList *procedure_list;
   Procedure *procedure;
+  StatementList *statement_list;
+  Expression *expression;
 }
 
 %type <program> program
@@ -44,11 +48,13 @@ Program *program;
 %type <string_list> IDENT_list
 %type <procedure_list> PROCEDURE_definition_list PROCEDURE_list
 %type <procedure>  PROCEDURE_definition
-%token <string_val> IDENT
+%type <statement_list>  statement_list statement
+%type <expression>  expression
+%token <string_val> IDENT STRING_LITERAL
 %token <int_val> NUMBER
 
 
-%token EOL CONST BLOCK_BEGIN BLOCK_END CALL VAR PROCEDURE IF THEN DO WHILE ODD STRING_LITERAL
+%token EOL CONST BLOCK_BEGIN BLOCK_END CALL VAR PROCEDURE IF THEN DO WHILE ODD
 
 %left '+' '-'
 %left '*' '/'
@@ -77,7 +83,7 @@ block:
           *
           * return the block, gives ownership to caller
           * */
-          $$ = new_block($1, $2);
+          $$ = new_block($1, $2, $3);
       }
      ;
 
@@ -252,11 +258,24 @@ IDENT_list:
           ;
 
 
-
+/* 
+ * Can't grow the list here because %empty would lead to ambiguity.
+ *
+ * Meaning we have to separate list growing from %empty.
+ *
+ * list: item
+ *    | list item
+ *    | %empty
+ *    ;
+ *
+ * The idea is that list can be empty or can grow to be a list of items.
+ * But then there are to ways to get one item. First rule and second + third rule.
+ * That is ambiguous. So we grow the list in PROCEDURE_definition_list.
+ *
+ * */
 PROCEDURE_list:
               PROCEDURE_definition_list 
               { 
-                /* can't grow the list here because %empty would lead to ambiguity*/
                 $$ = $1;
               }
               | %empty { $$ = NULL; }
@@ -308,35 +327,94 @@ PROCEDURE_definition_list:
 PROCEDURE_definition: 
                     PROCEDURE IDENT ';' block ';' { $$ = new_procedure($2, $4); }
                     ;
-
-statement: %empty { /*According to EBNF of Pl0 on wikipedia this can be empty. Lets return a list of statements here always. Return empty list*/ }
-         | BLOCK_BEGIN statement_list BLOCK_END // all lists with only one statement or NULL. But statement list can return a greater list of statements
+/*
+ * According to EBNF of Pl0 on wikipedia this can be empty.
+ * 
+ * We return a StatementList with each rule here. That way we serve %empty by 
+ * returning an empty List (in utlist thats just NULL). And we serve the begin
+ * and end statement list.
+ * */
+statement: 
+         %empty 
+         { 
+            $$ = NULL;
+         }
+         | BLOCK_BEGIN statement_list BLOCK_END { $$ = $2; }
          | '!' expression
-         | '!' STRING_LITERAL
+         {
+              Statement *st = new_print_expression_val($2);
+              StatementList* list_head = NULL;
+              DL_APPEND(list_head, new_statement_list_item(st));
+              $$ = list_head;
+
+         }
+         | '!' STRING_LITERAL 
+         {
+              Statement *st = new_print_str_statement($2);
+              free($2);
+              StatementList* list_head = NULL;
+              DL_APPEND(list_head, new_statement_list_item(st));
+              $$ = list_head;
+         }
          | '?' IDENT
+         {
+              Statement *st = new_get_input_statement($2);
+              free($2);
+              StatementList* list_head = NULL;
+              DL_APPEND(list_head, new_statement_list_item(st));
+              $$ = list_head;
+         }
          | IDENT ':' '=' expression
+         {
+              Statement *st = new_assign_var_statement($1, $4);
+              free($1);
+              StatementList* list_head = NULL;
+              DL_APPEND(list_head, new_statement_list_item(st));
+              $$ = list_head;
+         }
          | CALL IDENT
+         {
+              Statement *st = new_call_proc_statement($2);
+              free($2);
+              StatementList* list_head = NULL;
+              DL_APPEND(list_head, new_statement_list_item(st));
+              $$ = list_head;
+         }
          | IF condition THEN statement
+         {
+          $$ = NULL;
+         }
          | WHILE condition DO statement
+         {
+         $$ = NULL;
+         }
          ;
 
-statement_list: statement
-          | statement_list ';' statement
-          ;
 
-expression: expression '*' expression {printf("times\n");} // return the type of expreession needed
-          | expression '/' expression {printf("durch\n");}
-          | expression '+' expression {printf("add\n");}
-          | expression '-' expression {printf("sub\n");}
-          | '-' expression %prec UMINUS { /*context dependent higher precedence*/
-              printf("I AM UNARY -\n");
-            }
+statement_list: 
+              statement { $$ = $1; }
+              | statement_list ';' statement 
+              {
+                DL_CONCAT($1, $3);
+                $$ = $1;
+              }
+              ;
+
+expression:
+          expression '*' expression {$$=NULL;} // return the type of expreession needed
+          | expression '/' expression {$$=NULL;}
+          | expression '+' expression {$$=NULL;}
+          | expression '-' expression {$$=NULL;}
+          | '-' expression %prec UMINUS 
+          { /*context dependent higher precedence*/
+            $$ = NULL;
+          }
           | '+' expression %prec UPLUS  { /*context dependent higher precedence*/ 
                 printf("I AM UNARY +\n");
             }
-          | IDENT
-          | NUMBER
-          | '(' expression ')'
+          | IDENT {$$=NULL;}
+          | NUMBER {$$=NULL;}
+          | '(' expression ')' {$$=NULL;}
           ;
 
 condition: ODD expression

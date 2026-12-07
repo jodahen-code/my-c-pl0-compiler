@@ -30,7 +30,10 @@ void yyerror(char *);
   return NUMBER; 
   }
 
-\"[^"]*\" {return STRING_LITERAL;}
+\"[^"]*\" {
+  yylval.string_val = strndup(yytext+1, yyleng-2); // duplicate string into yylval NEEDS TO BE FREED. Removes the quotes
+  return STRING_LITERAL;
+  }
 
 [ \r\t\n]+ ; /* skip whitespace */
 %%

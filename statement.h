@@ -1,14 +1,14 @@
 #ifndef STATEMENT_H
 #define STATEMENT_H
 
-#include "astnode.h"
-#include "expression.h"
 #include <stdbool.h>
-#include <stdio.h>
-#include <stdlib.h>
+#include "expression.h"
+#include "utlist.h"
+
+
 
 typedef enum {
-  STATEMENT_PRINT_VAR,
+  STATEMENT_PRINT_EXPRESSION_VAL,
   STATEMENT_GET_INPUT,
   STATEMENT_PRINT_STR,
   STATEMENT_ASSIGN_VAR,
@@ -21,7 +21,8 @@ typedef struct Statement {
   StatementType type;
 
   union {
-    char *var_name; // for print var or input into var.
+    Expression * exp; // for print expression value
+    char *var_name; // for input into var.
     char *str_to_print; 
     struct {
       char *var_name;
@@ -39,7 +40,10 @@ typedef struct StatementList {
   struct StatementList *next; /* needed for singly- or doubly-linked lists */
 } StatementList;
 
-Statement *new_print_var_statement(char *var_name);
+
+StatementList *new_statement_list_item(Statement *statement);
+
+Statement *new_print_expression_val(Expression* exp);
 Statement *new_get_input_statement(char *var_name);
 Statement *new_print_str_statement(char *str_to_print);
 Statement *new_assign_var_statement(char *var_name, Expression *exp);
