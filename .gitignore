@@ -1,5 +1,9 @@
 # Compilerbau beleg - gitignore
 
+
+# helper files
+/collections_example.*
+
 # Generated files from flex/bison
 lex.yy.c
 grammar.tab.c
