@@ -5,7 +5,7 @@
 typedef struct Expression Expression;
 
 typedef enum ExpressionType {
-  BINRARY_EXPRESSION,
+  BINARY_EXPRESSION,
   UNARY_EXPRESSION,
   VARIABLE_EXPRESSION,
   INT_LITERTAL_EXPRESSION
@@ -23,15 +23,21 @@ typedef struct Expression {
       Expression *left;
       Expression *right;
     } binary;
-    Expression *exp; // for unary
+    struct {
+      UnaryOp op;
+      Expression *exp;
+    } unary;
     char *var_name; // for variable expression
     int int_val; // for int literal expression
   } u;
 } Expression;
 
-// TODO: pseudo constructors for each of the expr types possible.
+// pseudo constructors for each expression type
 
-
+Expression *new_binary_expression(BinaryOp op, Expression *left, Expression *right);
+Expression *new_unary_expression(UnaryOp op, Expression *exp);
+Expression *new_variable_expression(const char *var_name);
+Expression *new_int_literal_expression(int val);
 
 void free_expression(Expression *exp); // free based on expression type
 void print_expression(Expression *exp, int indent); // print based on expression type

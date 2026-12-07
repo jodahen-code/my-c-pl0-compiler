@@ -238,7 +238,7 @@ IDENT_list:
             DL_APPEND(head, item);
             $$ = head; 
 
-            // it must be freed by the caller
+            // IMPORTANT: it must be freed by the caller. Not Part of the AST.
 
           }
           | IDENT_list ',' IDENT
@@ -254,6 +254,8 @@ IDENT_list:
 
               DL_APPEND($1, item);
               $$ = $1;
+
+              // IMPORTANT: it must be freed by the caller. Not Part of the AST.
           }
           ;
 
