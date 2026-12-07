@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include "utlist.h"
 #include "astnode.h"
+#include "expression.h"
 
 
 void yyerror(const char *s);
@@ -403,20 +404,21 @@ statement_list:
               ;
 
 expression:
-          expression '*' expression {$$=NULL;} // return the type of expreession needed
-          | expression '/' expression {$$=NULL;}
-          | expression '+' expression {$$=NULL;}
-          | expression '-' expression {$$=NULL;}
+          expression '*' expression {$$=new_binary_expression(BIN_OP_MUL, $1, $3);}
+          | expression '/' expression {$$=new_binary_expression(BIN_OP_DIV, $1, $3);}
+          | expression '+' expression {$$=new_binary_expression(BIN_OP_ADD, $1, $3);}
+          | expression '-' expression {$$=new_binary_expression(BIN_OP_SUB, $1, $3);}
           | '-' expression %prec UMINUS 
           { /*context dependent higher precedence*/
-            $$ = NULL;
+            $$ = new_unary_expression(U_OP_MINUS, $2);
           }
           | '+' expression %prec UPLUS  { /*context dependent higher precedence*/ 
                 printf("I AM UNARY +\n");
+                $$ = new_unary_expression(U_OP_PLUS, $2);
             }
-          | IDENT {$$=NULL;}
-          | NUMBER {$$=NULL;}
-          | '(' expression ')' {$$=NULL;}
+          | IDENT {$$=new_variable_expression($1); free($1);}
+          | NUMBER {$$=new_int_literal_expression($1);}
+          | '(' expression ')' {$$=$2;}
           ;
 
 condition: ODD expression
