@@ -1,10 +1,10 @@
 [
   {
-    "file": "symboltable.c",
+    "file": "semantic_static_analysis.c",
     "arguments": [
       "/usr/bin/gcc",
       "-g",
-      "symboltable.c",
+      "semantic_static_analysis.c",
       "-o",
       "out/koma"
     ],

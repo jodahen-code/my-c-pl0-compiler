@@ -1,5 +1,5 @@
-#ifndef SYMBOLTABLE_H
-#define SYMBOLTABLE_H
+#ifndef SEMANTIC_STATIC_ANALYSIS_H
+#define SEMANTIC_STATIC_ANALYSIS_H
 
 // notes
 // typen gibt es hier nicht wirklich. nur int
@@ -12,7 +12,7 @@
 typedef struct SymbolTable SymbolTable;
 typedef struct ProcedureInfo ProcedureInfo;
 
-typedef enum Type { TYPE_INT } Type;
+typedef enum Type { TYPE_UNDEFINED, TYPE_INT } Type;
 
 typedef char* Identifier;
 
@@ -38,7 +38,11 @@ typedef struct SymbolTable {
 } SymbolTable;
 
 SymbolTable *new_symbol_table_from_program_ast(Program *program);
+
+SymbolTable* semantic_static_analysis(Program* program);
+
+
 void free_symbol_table(SymbolTable *table);
 void print_symbol_table(SymbolTable *table, int indent);
 
-#endif // SYMBOLTABLE_H
+#endif // SEMANTIC_STATIC_ANALYSIS_H

@@ -7,7 +7,7 @@
 
 
 // forward decl
-typedef struct StatementList StatementList;
+typedef struct StatementList StatementListNode;
 
 typedef enum {
   STATEMENT_PRINT_EXPRESSION_VAL,
@@ -33,7 +33,7 @@ typedef struct Statement {
     char *procedure_name; // for call procedure statement 
     struct {
       Condition *condition;
-      StatementList *statement_list;
+      StatementListNode *statement_list;
     } control_flow; // for if and while
   } u;
 } Statement;
@@ -42,22 +42,22 @@ typedef struct StatementList {
   Statement *statement;
   struct StatementList *prev; /* needed for a doubly-linked list only */
   struct StatementList *next; /* needed for singly- or doubly-linked lists */
-} StatementList;
+} StatementListNode;
 
 
-StatementList *new_statement_list_item(Statement *statement);
+StatementListNode *new_statement_list_item(Statement *statement);
 
 Statement *new_print_expression_val(Expression* exp);
 Statement *new_get_input_statement(char *var_name);
 Statement *new_print_str_statement(char *str_to_print);
 Statement *new_assign_var_statement(char *var_name, Expression *exp);
 Statement *new_call_proc_statement(char *procedure_name);
-Statement *new_if_statement(Condition *condition, StatementList *statement_list);
-Statement *new_while_statement(Condition *condition, StatementList *statement_list);
+Statement *new_if_statement(Condition *condition, StatementListNode *statement_list);
+Statement *new_while_statement(Condition *condition, StatementListNode *statement_list);
 
-void free_statement_list(StatementList *list_head);
+void free_statement_list(StatementListNode *list_head);
 void free_statement(Statement *statement);
 void print_statement(Statement *statement, int indent);
-void print_statement_list(StatementList *list_head, int indent);
+void print_statement_list(StatementListNode *list_head, int indent);
 
 #endif // STATEMENT_H

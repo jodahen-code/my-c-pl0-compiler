@@ -96,7 +96,7 @@ Statement *new_call_proc_statement(char *procedure_name) {
 }
 
 Statement *new_if_statement(Condition *condition,
-                            StatementList *statement_list) {
+                            StatementListNode *statement_list) {
   Statement *statement = malloc(sizeof(Statement));
   if (statement == NULL) {
     perror("malloc");
@@ -111,7 +111,7 @@ Statement *new_if_statement(Condition *condition,
 }
 
 Statement *new_while_statement(Condition *condition,
-                               StatementList *statement_list) {
+                               StatementListNode *statement_list) {
   Statement *statement = malloc(sizeof(Statement));
   if (statement == NULL) {
     perror("malloc");
@@ -237,8 +237,8 @@ void print_statement(Statement *statement, int indent) {
   }
 }
 
-void free_statement_list(StatementList *list_head) {
-  StatementList *curr, *tmp;
+void free_statement_list(StatementListNode *list_head) {
+  StatementListNode *curr, *tmp;
   DL_FOREACH_SAFE(list_head, curr, tmp) {
     DL_DELETE(list_head, curr);
     free_statement(curr->statement);
@@ -246,19 +246,19 @@ void free_statement_list(StatementList *list_head) {
   }
 }
 
-StatementList *new_statement_list_item(Statement *statement) {
-  StatementList *item = malloc(sizeof(StatementList));
+StatementListNode *new_statement_list_item(Statement *statement) {
+  StatementListNode *item = malloc(sizeof(StatementListNode));
   item->statement = statement;
   return item;
 }
 
-void print_statement_list(StatementList *list_head, int indent) {
+void print_statement_list(StatementListNode *list_head, int indent) {
   // print statement list
   if (list_head == NULL) {
     print_indent(indent);
     printf("no statements\n");
   } else {
-    StatementList *curr_st;
+    StatementListNode *curr_st;
     DL_FOREACH(list_head, curr_st) {
       print_statement(curr_st->statement, indent);
     }

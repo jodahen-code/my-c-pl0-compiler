@@ -6,8 +6,8 @@
 #include "utils.h"
 #include "utlist.h"
 
-Block *new_block(VariableList *var_list_head, ProcedureList *proc_list_head,
-                 StatementList *st_list_head) {
+Block *new_block(VariableList *var_list_head, ProcedureListNode *proc_list_head,
+                 StatementListNode *st_list_head) {
   Block *block = malloc(sizeof(Block));
 
   block->variable_list_head = var_list_head;
@@ -33,7 +33,7 @@ void print_block(Block *block, int indent) {
   printf("Block\n");
   print_variable_list(block->variable_list_head, indent + 1);
 
-  ProcedureList *curr_proc;
+  ProcedureListNode *curr_proc;
   DL_FOREACH(block->procedure_list_head, curr_proc) {
     print_indent(indent + 1);
     print_procedure(curr_proc->procedure, 0);

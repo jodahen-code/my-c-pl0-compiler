@@ -16,7 +16,7 @@
 #include <stdbool.h>
 #include "utlist.h"
 #include "program.h"
-#include "symboltable.h"
+#include "semantic_static_analysis.h"
 
 
 void yyerror(const char *s);
@@ -49,7 +49,7 @@ Program *program;
   StringList *string_list;
   ProcedureList *procedure_list;
   Procedure *procedure;
-  StatementList *statement_list;
+  StatementListNode *statement_list_node;
   Expression *expression;
   Condition *condition;
 }
@@ -61,7 +61,7 @@ Program *program;
 %type <string_list> IDENT_list
 %type <procedure_list> PROCEDURE_definition_list PROCEDURE_list
 %type <procedure>  PROCEDURE_definition
-%type <statement_list>  statement_list statement
+%type <statement_list_node>  statement_list statement
 %type <expression>  expression
 %type <condition> condition
 %token <string_val> IDENT STRING_LITERAL
@@ -359,7 +359,7 @@ statement:
          | '!' expression
          {
               Statement *st = new_print_expression_val($2);
-              StatementList* list_head = NULL;
+              StatementListNode* list_head = NULL;
               DL_APPEND(list_head, new_statement_list_item(st));
               $$ = list_head;
 
@@ -368,7 +368,7 @@ statement:
          {
               Statement *st = new_print_str_statement($2);
               free($2);
-              StatementList* list_head = NULL;
+              StatementListNode* list_head = NULL;
               DL_APPEND(list_head, new_statement_list_item(st));
               $$ = list_head;
          }
@@ -376,7 +376,7 @@ statement:
          {
               Statement *st = new_get_input_statement($2);
               free($2);
-              StatementList* list_head = NULL;
+              StatementListNode* list_head = NULL;
               DL_APPEND(list_head, new_statement_list_item(st));
               $$ = list_head;
          }
@@ -384,7 +384,7 @@ statement:
          {
               Statement *st = new_assign_var_statement($1, $4);
               free($1);
-              StatementList* list_head = NULL;
+              StatementListNode* list_head = NULL;
               DL_APPEND(list_head, new_statement_list_item(st));
               $$ = list_head;
          }
@@ -392,21 +392,21 @@ statement:
          {
               Statement *st = new_call_proc_statement($2);
               free($2);
-              StatementList* list_head = NULL;
+              StatementListNode* list_head = NULL;
               DL_APPEND(list_head, new_statement_list_item(st));
               $$ = list_head;
          }
          | IF condition THEN statement
          {
           Statement *st = new_if_statement($2, $4);
-          StatementList* list_head = NULL;
+          StatementListNode* list_head = NULL;
           DL_APPEND(list_head, new_statement_list_item(st));
           $$ = list_head;
          }
          | WHILE condition DO statement
          {
           Statement *st = new_while_statement($2, $4);
-          StatementList* list_head = NULL;
+          StatementListNode* list_head = NULL;
           DL_APPEND(list_head, new_statement_list_item(st));
           $$ = list_head;
          }
@@ -474,10 +474,9 @@ int main() {
     /* Jede Zeile aus String parsen */
     struct yy_buffer_state *b = yy_scan_string(buffer);
     if (yyparse() == 0) {
-      // print_program(program);
+      print_program(program);
 
-      
-      SymbolTable* table = new_symbol_table_from_program_ast(program);
+      SymbolTable* table = semantic_static_analysis(program);
 
       // next steps with symbol table...
       print_symbol_table(table, 0);
