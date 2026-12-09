@@ -23,6 +23,11 @@ typedef struct VariableHashEntry {
   bool is_initialized;
   Type type;
   VarTypeUnion as;
+
+  union {
+    uint16_t const_index;
+    uint16_t stack_offset;
+  } addr;
   UT_hash_handle hh;
 } VariableHashEntry;
 
