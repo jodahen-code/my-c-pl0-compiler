@@ -192,9 +192,13 @@ initialization:
               IDENT '=' NUMBER
               {
                   /* returns a newly created Variable* with a value
+                   * we only support int initializations here
                   * */
-                $$ = new_variable($1, $3, false, true);
-                free($1); // free string_val
+
+                VarTypeUnion val;
+                val.int_val = $3;
+                $$ = new_variable($1, TYPE_INT, val, false, true);
+                free($1); // free string_val of yylval
               }
               ;
 
@@ -215,7 +219,7 @@ var_declarations:
                   DL_FOREACH(names_head, curr_name) {
                 
                     // TODO: error handling
-                    Variable * var = new_default_variable(curr_name->string);
+                    Variable * var = new_default_int_variable(curr_name->string);
 
                     item = malloc(sizeof(VariableList));
                     if (item == NULL) {
@@ -479,7 +483,7 @@ int main() {
       SymbolTable* table = semantic_static_analysis(program);
 
       // next steps with symbol table...
-      // print_symbol_table(table, 0);
+      print_symbol_table(table, 0);
       
       // generateCode(root);
       free_program(program);

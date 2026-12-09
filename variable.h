@@ -28,7 +28,7 @@ typedef struct VariableList {
   struct VariableList *next;
 } VariableList;
 
-Variable *new_default_variable(char *name);
+Variable *new_default_int_variable(char *name);
 Variable *new_variable(char *name, Type type, VarTypeUnion val, bool is_const,
                        bool is_initialized);
 

@@ -25,15 +25,6 @@ bool eval_condition(Condition *cond, SymbolTable *table);
 VariableHashEntry *find_var_in_scope(SymbolTable *table, Identifier ident);
 ProcHashEntry *find_proc_in_scope(SymbolTable *table, Identifier ident);
 
-const char *get_type_name(Type t) {
-  switch (t) {
-  case TYPE_INT:
-    return "int";
-  case TYPE_UNDEFINED:
-    return "undefined";
-  }
-}
-
 SymbolTable *new_symbol_table_from_program_ast(Program *program) {
   return new_symbol_table_from_block(program->main_block, NULL);
 }
@@ -79,8 +70,6 @@ SymbolTable *new_symbol_table_from_block(Block *block,
     new_var_entry->is_initialized = curr_var->variable->is_initialized;
     new_var_entry->type = curr_var->variable->type;
     new_var_entry->as = curr_var->variable->as;
-
-    break;
 
     HASH_ADD_KEYPTR(hh, local_table->variables_hashmap, new_var_entry->name,
                     strlen(new_var_entry->name), new_var_entry);
@@ -210,9 +199,17 @@ void print_symbol_table(SymbolTable *table, int indent) {
   // Print variables
   VariableHashEntry *var_entry, *tmp_var;
   HASH_ITER(hh, table->variables_hashmap, var_entry, tmp_var) {
-    printf("%*s  Variable: %s (%s%stype: int)\n", indent, "", var_entry->name,
-           var_entry->is_const ? "const, " : "",
-           var_entry->is_initialized ? "initialized, " : "");
+    switch (var_entry->type) {
+    case TYPE_INT: {
+      printf("%*s  Variable: %s (%s%stype: %s) value: %d\n", indent, "",
+             var_entry->name, var_entry->is_const ? "const, " : "",
+             var_entry->is_initialized ? "initialized, " : "",
+             get_type_name(var_entry->type), var_entry->as.int_val);
+      break;
+    }
+    default:
+      break;
+    }
   }
 
   // Print procedures
