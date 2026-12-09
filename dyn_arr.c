@@ -42,6 +42,24 @@ void dyn_arr_append(DynArr *dyn_arr, void *element) {
   dyn_arr->size++;
 }
 
+void dyn_arr_prepend(DynArr *dyn_arr, void *element) {
+  if (dyn_arr->size >= dyn_arr->cap) {
+
+    dyn_arr->cap = dyn_arr->cap == 0 ? 8 : dyn_arr->cap * 2;
+    dyn_arr->elements =
+        realloc(dyn_arr->elements, dyn_arr->cap * dyn_arr->esize);
+    if (dyn_arr->elements == NULL) {
+      perror("realloc");
+      exit(-1);
+    }
+  }
+
+  memmove((char *)dyn_arr->elements + dyn_arr->esize, dyn_arr->elements,
+          dyn_arr->esize * dyn_arr->size);
+  memcpy(dyn_arr->elements, element, dyn_arr->esize);
+  dyn_arr->size++;
+}
+
 void clear_dyn_arr(DynArr *dyn_arr) { dyn_arr->size = 0; }
 
 void free_dyn_arr(DynArr *dyn_arr) {
