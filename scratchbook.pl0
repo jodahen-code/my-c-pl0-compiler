@@ -1,3 +1,11 @@
+
+
+
+
+
+
+
+
 # PL0 Programs for Each Static Type Check Error
 # Based on semantic_static_analysis.c
 
@@ -56,3 +64,24 @@ That error is hanlded inside the expression though.
 
 
 
+# General examples
+var lol; const df = 1002; .
+
+
+var lol,i; const df = 1002; procedure stella; var pokemon; const yell = 8; begin i := 3 end; procedure und; const de=8, ap=93; procedure olf; var l,ab,lfl,a,d,f; ; ;.
+
+var lol,gog; const va=19; procedure laf;; begin !1+1-va; ?gog; !"but what"; lol:=0; call laf end.
+
+
+var lol; procedure p1; begin i:=1 end; begin !1+1-va; ?gog; !"but what"; lol:=0; call laf end.
+
+
+begin afllfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff := 9; afllfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff := 9; afllfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff := 9; afllfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff := 9; afllfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff := 9; afllfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff := 9 end.
+
+
+var lol; procedure p1;procedure qew;;;.
+
+var lol; const l= 0; procedure p1;procedure qew;;;.
+
+
+var a,b,Max,Min,i; procedure p1; begin if a>=b then Max:=a; if a< b then Max:=b end; procedure p2; begin if a<=b then Min:=a; if a> b then Min:=b end; begin !"Eingabe einer Zahl:"; ?a; !"Eingabe einer Zahl:"; ?b; call p1; call p2; !"Min:";!Min; !"Max:";!Max; !"Ausgabe der Zahlen von Min bis Max:"; i:=Min; while i<=Max do begin !i; i:=i+1 end end.
