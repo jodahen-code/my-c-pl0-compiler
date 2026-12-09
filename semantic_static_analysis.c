@@ -14,8 +14,7 @@
 
 SymbolTable *new_symbol_table_from_block(Block *block,
                                          SymbolTable *outer_scope);
-void exit_with_error_if_ident_already_defined(SymbolTable *table,
-                                              Identifier ident);
+bool is_ident_already_defined(SymbolTable *table, Identifier ident);
 bool static_type_analysis(Program *program, SymbolTable *root_table);
 bool static_type_check_block(Block *block, SymbolTable *table);
 bool static_type_check_statement(Statement *st, SymbolTable *table);
@@ -55,17 +54,24 @@ SymbolTable *new_symbol_table_from_block(Block *block,
   ProcHashEntry *new_proc_entry;
 
   Identifier ident;
+  bool ret;
 
   // add a new variable entry to symbol table for each variable in block
+  // and search for redefinitions
   DL_FOREACH(var_list_head, curr_var) {
     ident = curr_var->variable->name;
 
-    exit_with_error_if_ident_already_defined(local_table, ident);
+    ret = is_ident_already_defined(local_table, ident);
+    if (ret == true) {
+      printf("Redefinition in Block:\n");
+      print_block(block, 0);
+      return NULL;
+    }
 
     new_var_entry = malloc(sizeof(*new_var_entry));
     if (new_var_entry == NULL) {
       perror("malloc");
-      exit(-1);
+      return NULL;
     }
 
     new_var_entry->name = strdup(curr_var->variable->name); // copy
@@ -81,7 +87,12 @@ SymbolTable *new_symbol_table_from_block(Block *block,
   DL_FOREACH(proc_list_head, curr_proc) {
     ident = curr_proc->procedure->name;
 
-    exit_with_error_if_ident_already_defined(local_table, ident);
+    ret = is_ident_already_defined(local_table, ident);
+    if (ret == true) {
+      printf("Redefinition in Block:\n");
+      print_block(block, 0);
+      return NULL;
+    }
 
     new_proc_entry = malloc(sizeof(*new_proc_entry));
     if (new_proc_entry == NULL) {
@@ -101,8 +112,7 @@ SymbolTable *new_symbol_table_from_block(Block *block,
   return local_table;
 }
 
-void exit_with_error_if_ident_already_defined(SymbolTable *table,
-                                              Identifier ident) {
+bool is_ident_already_defined(SymbolTable *table, Identifier ident) {
 
   SymbolTable *curr_table = table;
 
@@ -110,14 +120,16 @@ void exit_with_error_if_ident_already_defined(SymbolTable *table,
   if (existing_var_entry != NULL) {
     fprintf(stderr, "A Variable \"%s\" was already defined previously\n",
             ident);
-    exit(-3);
+    return true;
   }
   ProcHashEntry *existing_proc_entry = find_proc_in_scope(table, ident);
   if (existing_proc_entry != NULL) {
     fprintf(stderr, "A Procedure \"%s\" was already defined previously\n",
             ident);
-    exit(-3);
+    return true;
   }
+
+  return false;
 }
 
 VariableHashEntry *find_var_in_scope(SymbolTable *table, Identifier ident) {
@@ -218,12 +230,16 @@ SymbolTable *semantic_static_analysis(Program *program) {
   }
 
   // 1. create the symbol table
+  // fails, if there was a redefinition of an ident
   SymbolTable *table = new_symbol_table_from_block(program->main_block, NULL);
+  if (table == NULL) {
+    return NULL;
+  }
 
   // 2. Run all type checks
   ret = static_type_analysis(program, table);
   if (ret == false) {
-    printf("Static type analysis returned false\n");
+    return NULL;
   }
 
   return table;
@@ -305,7 +321,8 @@ bool static_type_check_statement(Statement *st, SymbolTable *table) {
     // has to be not const!
     VariableHashEntry *var = find_var_in_scope(table, var_name);
     if (var == NULL) {
-      printf("The variable \"%s\" could not be found in statement.\n", var_name);
+      printf("The variable \"%s\" could not be found in statement.\n",
+             var_name);
       print_statement(st, 0);
       return false;
     } else if (var->is_const) {
@@ -435,7 +452,7 @@ Type eval_expression(Expression *exp, SymbolTable *table) {
     // check whether variable exists in symbol table. get its info
     VariableHashEntry *var = find_var_in_scope(table, var_name);
     if (var == NULL) {
-      printf("The variable %s could not be found in scope in expression:\n",
+      printf("The variable \"%s\" could not be found in scope in expression:\n",
              var_name);
       print_expression(exp, 0);
       return false;

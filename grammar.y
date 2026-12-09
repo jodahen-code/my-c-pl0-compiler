@@ -474,12 +474,12 @@ int main() {
     /* Jede Zeile aus String parsen */
     struct yy_buffer_state *b = yy_scan_string(buffer);
     if (yyparse() == 0) {
-      print_program(program);
+      // print_program(program);
 
       SymbolTable* table = semantic_static_analysis(program);
 
       // next steps with symbol table...
-      print_symbol_table(table, 0);
+      // print_symbol_table(table, 0);
       
       // generateCode(root);
       free_program(program);

@@ -1,26 +1,58 @@
+# PL0 Programs for Each Static Type Check Error
+# Based on semantic_static_analysis.c
+
+
+# Symbol redefinition
+
+# Identifier already defined (variable redefinition)
+var a, a;
+var a; procedure a;; .
+var global; procedure a; procedure b; var global; begin  end; begin   global:=9 end; begin global := 8 end.
+var global; procedure a; procedure global; begin  end; begin   global:=9 end; begin global := 8 end.
 
 
 
-var lol; lol := 9 .
+
+# Statement level:
+## Variable/procedure not found in statement
+i := 2.
+call p1.
+?gog.
+
+## can't write to const variable
+
+const c = 8; c :=9.
+const c = 8; ?c .
 
 
-var lol; const df = 1002; .
+# Condition level
+
+Not really applicable because there currently is only Type int available anyway.
+So the only error is that one expression in the Condition
+is wrongly typed and does not return an int.
+
+That error is hanlded inside the expression though.
 
 
-var lol; const df = 1002; procedure stella; var pokemon; const yell = 8; begin i := 3 end; procedure und; const de=8, ap=93; procedure olf; var l,ab,lfl,a,d,f; ; ;.
-
-var lol; begin !1+1-va; ?gog; !"but what"; lol:=0; call laf end.
 
 
-var lol; procedure p1; begin i:=1 end; begin !1+1-va; ?gog; !"but what"; lol:=0; call laf end.
 
 
-begin afllfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff := 9; afllfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff := 9; afllfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff := 9; afllfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff := 9; afllfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff := 9; afllfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff := 9 end.
+# Expression level
+
+## Variable not found in expression
+!oo.
 
 
-var lol; procedure p1;procedure qew;;;.
-
-var lol; const l= 0; procedure p1;procedure qew;;;.
 
 
-var a,b,Max,Min,i; procedure p1; begin if a>=b then Max:=a; if a< b then Max:=b end; procedure p2; begin if a<=b then Min:=a; if a> b then Min:=b end; begin !"Eingabe einer Zahl:"; ?a; !"Eingabe einer Zahl:"; ?b; call p1; call p2; !"Min:";!Min; !"Max:";!Max; !"Ausgabe der Zahlen von Min bis Max:"; i:=Min; while i<=Max do begin !i; i:=i+1 end end.
+
+
+
+
+
+
+
+
+
+
