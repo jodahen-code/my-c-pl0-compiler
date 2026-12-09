@@ -77,7 +77,10 @@ SymbolTable *new_symbol_table_from_block(Block *block,
     new_var_entry->name = strdup(curr_var->variable->name); // copy
     new_var_entry->is_const = curr_var->variable->is_const;
     new_var_entry->is_initialized = curr_var->variable->is_initialized;
-    new_var_entry->type = TYPE_INT; // We only have int atm
+    new_var_entry->type = curr_var->variable->type;
+    new_var_entry->as = curr_var->variable->as;
+
+    break;
 
     HASH_ADD_KEYPTR(hh, local_table->variables_hashmap, new_var_entry->name,
                     strlen(new_var_entry->name), new_var_entry);

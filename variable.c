@@ -5,11 +5,22 @@
 #include "utlist.h"
 #include "variable.h"
 
-Variable *new_default_variable(char *name) {
-  return new_variable(name, 0, false, false);
+const char *get_type_name(Type t) {
+  switch (t) {
+  case TYPE_INT:
+    return "int";
+  case TYPE_UNDEFINED:
+    return "undefined";
+  }
 }
 
-Variable *new_variable(char *name, int val, bool is_const,
+Variable *new_default_int_variable(char *name) {
+  VarTypeUnion val = {0};
+  val.int_val = 0;
+  return new_variable(name, TYPE_INT, val, false, false);
+}
+
+Variable *new_variable(char *name, Type type, VarTypeUnion val, bool is_const,
                        bool is_initialized) {
   if (name == NULL) {
     fprintf(stderr, "Cannot create a variable with name = NULL.\n");
@@ -31,7 +42,8 @@ Variable *new_variable(char *name, int val, bool is_const,
 
   var->is_const = is_const;
   var->is_initialized = is_initialized;
-  var->val = val;
+  var->type = type;
+  var->as = val;
 
   return var;
 }
@@ -52,9 +64,7 @@ void free_variable_list(VariableList *list_head) {
 
 void make_all_variables_in_list_const(VariableList *list_head) {
   VariableList *curr;
-  DL_FOREACH(list_head, curr) {
-    curr->variable->is_const = true;
-  }
+  DL_FOREACH(list_head, curr) { curr->variable->is_const = true; }
 }
 
 void print_variable(Variable *var, int indent) {
@@ -65,9 +75,18 @@ void print_variable(Variable *var, int indent) {
   for (int i = 0; i < indent; i++)
     printf("  ");
 
-  printf("%-15s = %-10d %6s %10s\n", var->name, var->val,
-         var->is_const ? "const" : "",
-         var->is_initialized ? "initialized" : "uninitialized");
+  switch (var->type) {
+
+  case TYPE_INT: {
+    printf("%-15s = type: %10s %-10d %6s %10s\n", var->name,
+           get_type_name(var->type), var->as.int_val,
+           var->is_const ? "const" : "",
+           var->is_initialized ? "initialized" : "uninitialized");
+    break;
+  }
+  default:
+    break;
+  }
 }
 
 void print_variable_list(VariableList *list_head, int indent) {
