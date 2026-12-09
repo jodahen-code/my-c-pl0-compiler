@@ -16,6 +16,7 @@
 #include <stdbool.h>
 #include "utlist.h"
 #include "program.h"
+#include "code_gen.h"
 #include "semantic_static_analysis.h"
 
 
@@ -33,13 +34,13 @@ Program *program;
 
 // union lands inside the tab.h file as the yylval union.
 // it gets the members literally as they are here.
-// then in flex you can assign to a member in yylval corresponding to the 
+// then in flex you can assign to a member in yylval corresponding to the
 // token that you are handling. For example take an IDENT.
 // We need Information on it. So we give the union yylval a struct, which will
 // hold all the information of an IDENT. This struct can be filled in the lexer
 // which knows the name and line number for example. And here in the bison, via
 // the dollar notation, you directly get the tokens yylval object.
-%union { 
+%union {
   int int_val;
   char *string_val;
   Block *block;
@@ -85,12 +86,12 @@ program :
         }
         ;
 
-block: 
+block:
      opt_variable_declarations PROCEDURE_list statement
      {
         /* block declarations and Procedure list can be empty
-          * 
-          * create a new Block with the 
+          *
+          * create a new Block with the
           *   variable list returned from $1
           *   the Procedure_list from $2
           *   and the statement lits from $3
@@ -114,27 +115,27 @@ opt_variable_declarations:
                     { $$ = NULL; }
                   ;
 
-variable_declaration_list: 
-                variable_declaration 
+variable_declaration_list:
+                variable_declaration
                   { $$ = $1; }
-                | variable_declaration_list variable_declaration  
-                { 
+                | variable_declaration_list variable_declaration
+                {
                   /*merges the variable list from $2 into the one at $1 and returns it*/
                   DL_CONCAT($1, $2);
                   $$ = $1;
                 }
                 ;
 
-variable_declaration: 
-           const_initializations 
-           { 
+variable_declaration:
+           const_initializations
+           {
              /*returns a Variable list, where all the variables inside are const
               * just forward
               * */
-              $$ = $1; 
+              $$ = $1;
            }
-           | var_declarations 
-           { 
+           | var_declarations
+           {
               /*returns a Variable list where the variables are not const */
               $$ = $1;
            }
@@ -142,8 +143,8 @@ variable_declaration:
 
 const_initializations:
                      CONST initialization_list ';'
-                     { 
-                        /* returns a Variable list from $2. the variables were created and given a value. 
+                     {
+                        /* returns a Variable list from $2. the variables were created and given a value.
                           * we will run through the list and set every varibale to be const
                           * */
                         make_all_variables_in_list_const($2);
@@ -154,7 +155,7 @@ const_initializations:
 initialization_list:
                    initialization_list ',' initialization
                    {
-                    /* appends initialization to initialization_list 
+                    /* appends initialization to initialization_list
                       * and then it returns the list as its value
                       * */
 
@@ -169,7 +170,7 @@ initialization_list:
                     $$ = $1;
                    }
                    | initialization
-                   { 
+                   {
                     /*
                      * return a new VariableList with the Variable of $1
                      * as its only entry
@@ -188,7 +189,7 @@ initialization_list:
                    }
                   ;
 
-initialization: 
+initialization:
               IDENT '=' NUMBER
               {
                   /* returns a newly created Variable* with a value
@@ -202,22 +203,22 @@ initialization:
               }
               ;
 
-var_declarations: 
+var_declarations:
                 VAR IDENT_list ';'
                 {
-                /* 1. Takes a list of names of $2 
+                /* 1. Takes a list of names of $2
                  * 2. makes a new Variable for each with no value or a default. lets see.
                  * 3. builds up the new Variable list
                  * 4. NEEDS TO FREE THE IDENT_list HERE!!!!!!!!!!!!!!! IDENT_list gets consumed here.
-                 * */ 
+                 * */
 
                   StringList *names_head = $2;
 
                   VariableList *item, *var_head = NULL;
-                          
+
                   StringList *curr_name;
                   DL_FOREACH(names_head, curr_name) {
-                
+
                     // TODO: error handling
                     Variable * var = new_default_int_variable(curr_name->string);
 
@@ -230,20 +231,20 @@ var_declarations:
                     item->variable = var;
                     DL_APPEND(var_head, item);
                   }
-                  
+
 
                   free_string_list(names_head);
-        
+
                   $$ = var_head;
                 }
                 ;
 
 IDENT_list:
-          IDENT 
+          IDENT
           {
-            /*inits a new String list with the name of IDENT and returns it*/ 
+            /*inits a new String list with the name of IDENT and returns it*/
 
-            
+
             StringList *item, *head = NULL;
             item = malloc(sizeof(StringList));
             if (item == NULL) {
@@ -254,14 +255,14 @@ IDENT_list:
             item->string = $1;
 
             DL_APPEND(head, item);
-            $$ = head; 
+            $$ = head;
 
             // IMPORTANT: it must be freed by the caller. Not Part of the AST.
 
           }
           | IDENT_list ',' IDENT
-          { 
-          /* Appends the IDENT string to the IDENT_list and returns the list*/ 
+          {
+          /* Appends the IDENT string to the IDENT_list and returns the list*/
 
               StringList *item = malloc(sizeof(StringList));
               if (item == NULL) {
@@ -278,7 +279,7 @@ IDENT_list:
           ;
 
 
-/* 
+/*
  * Can't grow the list here because %empty would lead to ambiguity.
  *
  * Meaning we have to separate list growing from %empty.
@@ -294,14 +295,14 @@ IDENT_list:
  *
  * */
 PROCEDURE_list:
-              PROCEDURE_definition_list 
-              { 
+              PROCEDURE_definition_list
+              {
                 $$ = $1;
               }
               | %empty { $$ = NULL; }
               ;
 
-PROCEDURE_definition_list: 
+PROCEDURE_definition_list:
                          PROCEDURE_definition
                          {
                           /*
@@ -317,7 +318,7 @@ PROCEDURE_definition_list:
                             }
                             item->procedure = procedure;
 
-                            
+
 
                             DL_APPEND(head, item);
 
@@ -325,7 +326,7 @@ PROCEDURE_definition_list:
                          }
                          | PROCEDURE_definition_list PROCEDURE_definition
                          {
-                            /* appends the proceture from $2  to the Procedurelist from $1 
+                            /* appends the proceture from $2  to the Procedurelist from $1
                               * and then it returns the list as its value
                               * */
 
@@ -344,19 +345,19 @@ PROCEDURE_definition_list:
                          }
                          ;
 
-PROCEDURE_definition: 
+PROCEDURE_definition:
                     PROCEDURE IDENT ';' block ';' { $$ = new_procedure($2, $4); }
                     ;
 /*
  * According to EBNF of Pl0 on wikipedia this can be empty.
- * 
- * We return a StatementList with each rule here. That way we serve %empty by 
+ *
+ * We return a StatementList with each rule here. That way we serve %empty by
  * returning an empty List (in utlist thats just NULL). And we serve the begin
  * and end statement list.
  * */
-statement: 
-         %empty 
-         { 
+statement:
+         %empty
+         {
             $$ = NULL;
          }
          | BLOCK_BEGIN statement_list BLOCK_END { $$ = $2; }
@@ -368,7 +369,7 @@ statement:
               $$ = list_head;
 
          }
-         | '!' STRING_LITERAL 
+         | '!' STRING_LITERAL
          {
               Statement *st = new_print_str_statement($2);
               free($2);
@@ -417,9 +418,9 @@ statement:
          ;
 
 
-statement_list: 
+statement_list:
               statement { $$ = $1; }
-              | statement_list ';' statement 
+              | statement_list ';' statement
               {
                 DL_CONCAT($1, $3);
                 $$ = $1;
@@ -431,11 +432,11 @@ expression:
           | expression '/' expression {$$=new_binary_expression(BIN_OP_DIV, $1, $3);}
           | expression '+' expression {$$=new_binary_expression(BIN_OP_ADD, $1, $3);}
           | expression '-' expression {$$=new_binary_expression(BIN_OP_SUB, $1, $3);}
-          | '-' expression %prec UMINUS 
+          | '-' expression %prec UMINUS
           { /*context dependent higher precedence*/
             $$ = new_unary_expression(U_OP_MINUS, $2);
           }
-          | '+' expression %prec UPLUS  { /*context dependent higher precedence*/ 
+          | '+' expression %prec UPLUS  { /*context dependent higher precedence*/
                 printf("I AM UNARY +\n");
                 $$ = new_unary_expression(U_OP_PLUS, $2);
             }
@@ -484,8 +485,8 @@ int main() {
 
       // next steps with symbol table...
       print_symbol_table(table, 0);
-      
-      // generateCode(root);
+
+      generate_code(program, table);
       free_program(program);
       free_symbol_table(table);
     }

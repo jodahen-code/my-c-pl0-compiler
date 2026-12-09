@@ -18,6 +18,7 @@ out/
 *.out
 a.out
 beleg
+out.cl0
 
 # IDE and editor files
 .idea/

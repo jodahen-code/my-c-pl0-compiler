@@ -1,5 +1,29 @@
 [
   {
+    "file": "dyn_arr.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "dyn_arr.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
+  },
+  {
+    "file": "code_gen.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "code_gen.c",
+      "-o",
+      "out/koma"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "out/koma"
+  },
+  {
     "file": "semantic_static_analysis.c",
     "arguments": [
       "/usr/bin/gcc",
