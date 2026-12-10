@@ -22,7 +22,6 @@ Type get_typeof_expression(Expression *exp);
 Type eval_expression(Expression *exp, SymbolTable *table);
 bool eval_condition(Condition *cond, SymbolTable *table);
 
-
 SymbolTable *new_symbol_table_from_program_ast(Program *program) {
   return new_symbol_table_from_block(program->main_block, NULL);
 }
@@ -470,6 +469,7 @@ bool eval_condition(Condition *cond, SymbolTable *table) {
   Type left, right, odd_exp_type;
 
   switch (cond->op) {
+    // NOTE:
     // odd condition is the only unary boolean operation
     // only one expression was set. the other was null.
     // If there would be more unary ones it should be considered to change the

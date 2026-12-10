@@ -88,11 +88,46 @@ void append_uint32(DynArr *arr, uint32_t i) {
 }
 
 DynArr *generate_code_from_expression(Expression *exp, SymbolTable *table) {
+  switch (exp->type) {
+  case BINARY_EXPRESSION: {
+    // generate code for left expression -> will yield a value to the stack
+    // generate code for right expression -> will yield a value to the stack
+    // append the binary operation
+  }
+  case UNARY_EXPRESSION: {
+    // generate code for the expression
+    // append the unary operation
+  }
+  case VARIABLE_EXPRESSION: {
+    // Push the value of the variable onto the stack
+  }
+  case INT_LITERTAL_EXPRESSION: {
+    // get the const index of this Int literal
+    // append push const with const index parameter
+  }
+  }
+
   return NULL;
 }
 
 DynArr *generate_code_from_condition(Condition *cond, SymbolTable *table) {
-  return 0;
+  switch (cond->op) {
+    // NOTE:
+    // odd condition is the only unary boolean operation
+    // only one expression was set. the other was null.
+    // If there would be more unary ones it should be considered to change the
+    // condition struct to hold a union
+  case BOOL_OP_ODD: {
+    // generate code for expression
+    // append the odd command
+  }
+  default: {
+    // generate code for left expression -> will yield a value to the stack
+    // generate code for right expression -> will yield a value to the stack
+    // append the binary boolean operation (own fn)
+  }
+  }
+  return NULL;
 }
 
 // finds  whether the variable is local, global or main and
@@ -139,7 +174,6 @@ DynArr *generate_code_from_statement_list(StatementListNode *list_head,
                                           SymbolTable *table) {
   DynArr *gen = new_dyn_arr(sizeof(char), 0);
   StatementListNode *st_element;
-  VariableHashEntry *entry;
   DL_FOREACH(list_head, st_element) {
     Statement st = *st_element->statement;
     switch (st.type) {
@@ -156,7 +190,7 @@ DynArr *generate_code_from_statement_list(StatementListNode *list_head,
       // Push the address onto the stack
       // getVal reads into the addr
 
-      entry = find_var_in_scope(table, st.u.var_name);
+      VariableHashEntry *entry = find_var_in_scope(table, st.u.var_name);
       uint16_t stackoffset = entry->addr.proc_addr.stack_offset;
       uint16_t proc_index = entry->addr.proc_addr.proc_index;
 
@@ -176,7 +210,8 @@ DynArr *generate_code_from_statement_list(StatementListNode *list_head,
     }
     case STATEMENT_ASSIGN_VAR: {
 
-      entry = find_var_in_scope(table, st.u.assign_statement.var_name);
+      VariableHashEntry *entry =
+          find_var_in_scope(table, st.u.assign_statement.var_name);
       uint16_t stackoffset = entry->addr.proc_addr.stack_offset;
       uint16_t proc_index = entry->addr.proc_addr.proc_index;
 
@@ -192,18 +227,32 @@ DynArr *generate_code_from_statement_list(StatementListNode *list_head,
       // procedure to call
       append_byte(gen, call);
       char *proc_name = st.u.procedure_name;
-
       // NOTE: cannot be NULL if called after semantic_static_analysis
       ProcHashEntry *entry = find_proc_in_scope(table, proc_name);
       assert(entry != NULL);
-
       append_uint16(gen, entry->local_table->proc_index);
       break;
     }
     case STATEMENT_IF: {
+      // generate condition code
+      // generate the statement code for the statements if the condition is true
+      // with the size of that statement gen, append a jmp command to the
+      // condition code that skips all these statements if condition is not true
+      // then append the statement gen
       break;
     }
     case STATEMENT_WHILE: {
+      // 1. generate condition code
+      // 2. generate the statement code for the statements if the condition is
+      // true
+      // 3. with the size of that statement gen, append a jmp command to the
+      // condition code, that skips all the statement code AND one jmp Command
+      // if the condition is false
+      // 4. Append the statement
+      // 5. Append the extra jmp command, that offsets back to the start of the
+      // condition, using the size of the statements, the size of the first jmp
+      // and the size of the condition
+
       break;
     }
     }

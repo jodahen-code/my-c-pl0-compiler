@@ -69,6 +69,12 @@ var l,ll,lll;const imn=19,i=8,ba=9; procedure p1; var p,pp,ppp,pppp; const u=3, 
 var l; begin !l end.
 
 
+!"hello world".
+
+procedure p1; ; call p1.
+
+var i,d; d:= 13+d.
+
 
 # General examples
 var lol; const df = 1002; .
