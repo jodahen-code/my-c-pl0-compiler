@@ -78,6 +78,10 @@ var i,d; d:= 13+d.
 var i,d; begin d:= 13+d; !d end.
 
 
+var i,d; begin d:= -13+d; !d end.
+var i,d; begin d:= +13+d; !d end.
+var i,d; begin d:=---3+2-1--2; d:= d*-2; !d end.
+
 # General examples
 var lol; const df = 1002; .
 
