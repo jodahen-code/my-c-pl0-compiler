@@ -1,0 +1,19 @@
+var a, b;
+
+begin
+  a := 10;
+  b := 10;
+
+  if a = b then !1;
+
+  b := 5;
+  if a # b then !1;
+
+  if a > b then !1;
+
+  if a >= b then !1;
+
+  if b < a then !1;
+
+  if b <= a then !1
+end.

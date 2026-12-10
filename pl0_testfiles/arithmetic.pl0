@@ -1,0 +1,12 @@
+var a, b, c, d, e;
+
+begin
+  a := 100;
+  b := 25;
+  c := a + b;
+  d := a - b;
+  e := a * b;
+  !c;
+  !d;
+  !e
+end.

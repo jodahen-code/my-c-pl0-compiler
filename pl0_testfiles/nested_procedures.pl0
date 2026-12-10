@@ -1,0 +1,18 @@
+var x;
+
+procedure inner;
+begin
+  x := x + 1
+end;
+
+procedure outer;
+begin
+  call inner;
+  x := x * 2
+end;
+
+begin
+  x := 5;
+  call outer;
+  !x
+end.

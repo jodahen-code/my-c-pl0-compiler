@@ -4,6 +4,9 @@
 # helper files
 /collections_example.*
 
+# generated test files
+/pl0_testfiles/*.out.txt
+
 # Generated files from flex/bison
 lex.yy.c
 grammar.tab.c
@@ -40,3 +43,5 @@ y.tab.h
 # Temporary files
 *.tmp
 *.bak
+
+

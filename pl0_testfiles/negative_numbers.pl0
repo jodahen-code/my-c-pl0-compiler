@@ -1,0 +1,10 @@
+var x, y, z;
+
+begin
+  x := -10;
+  y := 5;
+  z := x + y;
+  !z;
+  z := x * y;
+  !z
+end.

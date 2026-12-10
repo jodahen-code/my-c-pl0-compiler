@@ -1,0 +1,14 @@
+var x;
+
+procedure double;
+begin
+  x := x * 2
+end;
+
+begin
+  x := 5;
+  call double;
+  !x;
+  call double;
+  !x
+end.

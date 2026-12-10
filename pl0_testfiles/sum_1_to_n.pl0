@@ -1,0 +1,13 @@
+var n, i, sum;
+
+begin
+  n := 100;
+  i := 1;
+  sum := 0;
+  while i <= n do
+  begin
+    sum := sum + i;
+    i := i + 1
+  end;
+  !sum
+end.

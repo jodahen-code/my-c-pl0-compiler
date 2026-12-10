@@ -1,0 +1,20 @@
+var n, result;
+
+procedure factorial;
+var temp;
+begin
+  if n > 1 then
+  begin
+    temp := n;
+    n := n - 1;
+    call factorial;
+    result := result * temp
+  end
+end;
+
+begin
+  n := 5;
+  result := 1;
+  call factorial;
+  !result
+end.
