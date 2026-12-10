@@ -2,21 +2,24 @@
 
 #include "code_gen.h"
 #include "block.h"
+#include "code.h"
 #include "dyn_arr.h"
 #include "procedure.h"
 #include "semantic_static_analysis.h"
+#include "statement.h"
 #include "uthash.h"
 #include "utlist.h"
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/types.h>
 
 #define PL0_BYTES_FOR_INT 4
 #define CL0_ADDR_SPACE_BYTES 4
 
 static uint16_t proc_count;
 static uint16_t const_count;
-static DynArr *generated_cl0;
 
 typedef struct IntToUInt16Lookup {
   int key;
@@ -68,53 +71,153 @@ void free_int_to_uint16_lookup(IntToUInt16Lookup *lookup) {
   }
 }
 
-void prepend_byte(char b) { dyn_arr_prepend(generated_cl0, &b); }
+void append_byte(DynArr *arr, char b) { dyn_arr_append(arr, &b); }
 
-void prepend_uint16(uint16_t i) {
-  prepend_byte((i >> 8) & 0xFF);
-  prepend_byte(i & 0xFF);
+void append_uint16(DynArr *arr, uint16_t i) {
+  append_byte(arr, i & 0xFF);
+  append_byte(arr, (i >> 8) & 0xFF);
 }
 
-void append_byte(char b) { dyn_arr_append(generated_cl0, &b); }
-
-void append_uint16(uint16_t i) {
-  append_byte(i & 0xFF);
-  append_byte((i >> 8) & 0xFF);
+void append_uint32(DynArr *arr, uint32_t i) {
+  append_byte(arr, i & 0xFF);
+  append_byte(arr, (i >> 8) & 0xFF);
+  append_byte(arr, (i >> 16) & 0xFF);
+  append_byte(arr, (i >> 24) & 0xFF);
 }
 
-void append_uint32(uint32_t i) {
-  append_byte(i & 0xFF);
-  append_byte((i >> 8) & 0xFF);
-  append_byte((i >> 16) & 0xFF);
-  append_byte((i >> 24) & 0xFF);
+DynArr *generate_code_from_expression(Expression *exp, SymbolTable *table) {
+  return NULL;
 }
 
-// Returns the amount of Bytes of cl0 code generated
-// uint16_t generate_code_from_expression(Expression *exp, SymbolTable *table)
-// {}
+DynArr *generate_code_from_condition(Condition *cond, SymbolTable *table) {
+  return 0;
+}
+
+// finds  whether the variable is local, global or main and
+// generates the according commands to push the addr of a variable
+void append_var_adr_push(DynArr *arr, uint16_t stackoffset,
+                         uint16_t var_proc_index, uint16_t curr_proc_index) {
+  uint16_t bytes_generated = 0;
+  if (var_proc_index == curr_proc_index) {
+    // var is local
+    append_byte(arr, puAdrVrLocl);
+    append_uint16(arr, stackoffset);
+  } else if (var_proc_index == 0) {
+    // var is main
+    append_byte(arr, puAdrVrMain);
+    append_uint16(arr, stackoffset);
+  } else {
+    // var is global
+    append_byte(arr, puAdrVrGlob);
+    append_uint16(arr, stackoffset);
+    append_uint16(arr, var_proc_index);
+  }
+}
+
+void append_var_val_push(DynArr *arr, uint16_t stackoffset,
+                         uint16_t var_proc_index, uint16_t curr_proc_index) {
+  uint16_t bytes_generated = 0;
+  if (var_proc_index == curr_proc_index) {
+    // var is local
+    append_byte(arr, puValVrLocl);
+    append_uint16(arr, stackoffset);
+  } else if (var_proc_index == 0) {
+    // var is main
+    append_byte(arr, puValVrMain);
+    append_uint16(arr, stackoffset);
+  } else {
+    // var is global
+    append_byte(arr, puValVrGlob);
+    append_uint16(arr, stackoffset);
+    append_uint16(arr, var_proc_index);
+  }
+}
+
+DynArr *generate_code_from_statement_list(StatementListNode *list_head,
+                                          SymbolTable *table) {
+  DynArr *gen = new_dyn_arr(sizeof(char), 0);
+  StatementListNode *st_element;
+  DL_FOREACH(list_head, st_element) {
+    Statement st = *st_element->statement;
+    switch (st.type) {
+    case STATEMENT_PRINT_EXPRESSION_VAL: {
+      // the expression will generate a value on the stack, which will be
+      // printed by putVal
+      DynArr *exp_gen = generate_code_from_expression(st.u.exp, table);
+      gen = dyn_arr_concat(gen, exp_gen);
+      append_byte(gen, putVal);
+      break;
+    }
+    case STATEMENT_GET_INPUT: {
+      // Get address of var.
+      // Push the address onto the stack
+      // getVal reads into the addr
+
+      VariableHashEntry *entry = find_var_in_scope(table, st.u.var_name);
+      uint16_t stackoffset = entry->addr.proc_addr.stack_offset;
+      uint16_t proc_index = entry->addr.proc_addr.proc_index;
+
+      append_var_adr_push(gen, stackoffset, proc_index, table->proc_index);
+      append_byte(gen, getVal);
+      break;
+    }
+    case STATEMENT_PRINT_STR: {
+      // putstr and then the bytes of the string finishing with the \0
+      break;
+    }
+    case STATEMENT_ASSIGN_VAR: {
+      break;
+    }
+    case STATEMENT_CALL_PROC: {
+      break;
+    }
+    case STATEMENT_IF: {
+      break;
+    }
+    case STATEMENT_WHILE: {
+      break;
+    }
+    }
+  }
+
+  return gen;
+}
+
+void append_entry_proc(DynArr *arr, uint16_t size, uint16_t index,
+                       uint16_t var_capacity) {
+  append_byte(arr, entryProc);
+  append_uint16(arr, size);
+  append_uint16(arr, index);
+  append_uint16(arr, var_capacity);
+}
+
+// Returns an array of bytes with the cl0 code for a procedure.
+// Using the AST Block to access all statements and all subprocedure blocks.
+// Using the SymbolTable of the procedure to have access to Symbols in scope
+// with address information
+// The order is as follows:
+// 1. Set this procedures index in the SymbolTable
+// 2. Iterate through all local variables. Assign Stackoffset addresses to each
+// and save the procedure index as well for global lookup. If const, then assign
+// a const index. doesnt return NULL ever Only panics on grievous errors
+// 3. Generate code for all subprocedures, because each could be called in this
+// procedures statement list. So each subprocedure first needs an index. We
+// don't need to generate code yet of course, we just  need the procedure
+// indexes, but for convenience we'll use recursive gen.
+// 4. Generate the Code for this procedures statement list.
+// 5. Use the size of the Code of the statement list. Generate the Entryproc
+// header and append the code of the statement list.
 //
-// // Returns the amount of Bytes of cl0 code generated
-// uint16_t generate_code_from_condition(Condition *cond, SymbolTable *table) {}
-//
-// // Returns the amount of Bytes of cl0 code generated
-// uint16_t generate_code_from_statement_list(StatementListNode *list_head,
-//                                            SymbolTable *table) {}
+DynArr *generate_code_for_proc(Block *proc_block, SymbolTable *table) {
+  DynArr *gen = new_dyn_arr(sizeof(char), 8);
 
-void append_entry_proc(uint16_t size, uint16_t index, uint16_t var_capacity) {
-  append_byte(0x1A);
-  append_uint16(size);
-  append_uint16(index);
-  append_uint16(var_capacity);
-}
-
-bool generate_code_for_proc(Block *proc_block, SymbolTable *table) {
-  bool ret;
+  // set procedure index. Then update for next
   table->proc_index = proc_count;
   if (proc_count == UINT16_MAX) {
     fprintf(
         stderr,
         "Reached maximum allowed amount of procedures. Can't allow more.\n");
-    return false;
+    exit(-3);
   }
   proc_count++;
 
@@ -167,34 +270,34 @@ bool generate_code_for_proc(Block *proc_block, SymbolTable *table) {
                   proc_entry);
 
     // generate code for each sub prco
-    ret = generate_code_for_proc(curr_proc->procedure->block,
-                                 proc_entry->local_table);
-    if (ret == false) {
-      return false;
-    }
+    DynArr *sub_proc_gen = generate_code_for_proc(curr_proc->procedure->block,
+                                                  proc_entry->local_table);
+
+    gen = dyn_arr_concat(gen, sub_proc_gen);
   }
 
   // from here on out all variables and procedures in scope have correct
   // addresses / indexes
-  // TODO: we are ready to generate code from the block's statement list
-  // keep track of generated bytes for procedure length
-  // generate_code_from_statement_list();
-  uint16_t proc_size = 111111;
-  // generate_code_from_statement_list(proc_block->statement_list_head,
-  // table);
+  // we are ready to generate code from the block's statement list
+  // We get the list first to get the parameters for entryProc
+  DynArr *st_list_gen =
+      generate_code_from_statement_list(proc_block->statement_list_head, table);
 
-  table->proc_size_bytes = proc_size;
-
+  // Write entryProc to gen
+  table->proc_size_bytes = st_list_gen->size;
   // stackoffset points to the next free index of the procedures stackspace
   // which is consequently equal the amount of Bytes needed for all local
   // variables
-  append_entry_proc(table->proc_size_bytes, table->proc_index, stackoffset);
+  append_entry_proc(gen, table->proc_size_bytes, table->proc_index,
+                    stackoffset);
 
-  return true;
+  // write statement list generated code to gen
+  gen = dyn_arr_concat(gen, st_list_gen);
+
+  return gen;
 }
 
 void generate_code(Program *program, SymbolTable *table) {
-  bool ret;
   if (program == NULL || table == NULL) {
     printf("Could not generate any code. program or symbol table was null");
     return;
@@ -203,19 +306,22 @@ void generate_code(Program *program, SymbolTable *table) {
   proc_count = 0;
   const_val_to_index_lookup = NULL;
   const_count = 0;
-  generated_cl0 = new_dyn_arr(sizeof(char), 1000);
-  ret = generate_code_for_proc(program->main_block, table);
-  if (ret == false) {
-    free_dyn_arr(generated_cl0);
-    free_int_to_uint16_lookup(const_val_to_index_lookup);
-    return;
-  }
+  DynArr *generated_cl0 = new_dyn_arr(sizeof(char), 8);
 
-  // the address space length to the very start of generated_cl0
-  prepend_uint16(CL0_ADDR_SPACE_BYTES);
+  // get generated code for every procedure.
+  // this also initializes:
+  // - proc_count
+  // - const_val_to_index_lookup
+  DynArr *main_proc_gen = generate_code_for_proc(program->main_block, table);
 
-  // Prepend the Amount of procedures
-  prepend_uint16(proc_count);
+  // ready for generating full cl0 code
+  // Append the Amount of procedures
+  append_uint16(generated_cl0, proc_count);
+  // and the address space length to the very start of generated_cl0
+  append_uint16(generated_cl0, CL0_ADDR_SPACE_BYTES);
+
+  // concat the procedure code
+  generated_cl0 = dyn_arr_concat(generated_cl0, main_proc_gen);
 
   // AND append All available const values
   // IMPORTANT: It is assumed they are all of TYPE_INT
@@ -224,7 +330,7 @@ void generate_code(Program *program, SymbolTable *table) {
   // is needed.
   IntToUInt16Lookup *curr, *tmp;
   HASH_ITER(hh, const_val_to_index_lookup, curr, tmp) {
-    append_uint32(curr->key);
+    append_uint32(generated_cl0, curr->key);
   }
 
   // write the binary
@@ -237,6 +343,5 @@ void generate_code(Program *program, SymbolTable *table) {
          f);
 
   fclose(f);
-  free_dyn_arr(generated_cl0);
   free_int_to_uint16_lookup(const_val_to_index_lookup);
 }
