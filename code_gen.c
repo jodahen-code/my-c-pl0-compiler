@@ -9,6 +9,7 @@
 #include "statement.h"
 #include "uthash.h"
 #include "utlist.h"
+#include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -176,6 +177,16 @@ DynArr *generate_code_from_statement_list(StatementListNode *list_head,
       break;
     }
     case STATEMENT_CALL_PROC: {
+      // call with the proc index which can be found in the symbol table of the
+      // procedure to call
+      append_byte(gen, call);
+      char *proc_name = st.u.procedure_name;
+
+      // NOTE: cannot be NULL if called after semantic_static_analysis
+      ProcHashEntry *entry = find_proc_in_scope(table, proc_name);
+      assert(entry != NULL);
+
+      append_uint16(gen, entry->local_table->proc_index);
       break;
     }
     case STATEMENT_IF: {
