@@ -139,6 +139,7 @@ DynArr *generate_code_from_statement_list(StatementListNode *list_head,
                                           SymbolTable *table) {
   DynArr *gen = new_dyn_arr(sizeof(char), 0);
   StatementListNode *st_element;
+  VariableHashEntry *entry;
   DL_FOREACH(list_head, st_element) {
     Statement st = *st_element->statement;
     switch (st.type) {
@@ -155,7 +156,7 @@ DynArr *generate_code_from_statement_list(StatementListNode *list_head,
       // Push the address onto the stack
       // getVal reads into the addr
 
-      VariableHashEntry *entry = find_var_in_scope(table, st.u.var_name);
+      entry = find_var_in_scope(table, st.u.var_name);
       uint16_t stackoffset = entry->addr.proc_addr.stack_offset;
       uint16_t proc_index = entry->addr.proc_addr.proc_index;
 
@@ -174,6 +175,16 @@ DynArr *generate_code_from_statement_list(StatementListNode *list_head,
       break;
     }
     case STATEMENT_ASSIGN_VAR: {
+
+      entry = find_var_in_scope(table, st.u.assign_statement.var_name);
+      uint16_t stackoffset = entry->addr.proc_addr.stack_offset;
+      uint16_t proc_index = entry->addr.proc_addr.proc_index;
+
+      append_var_adr_push(gen, stackoffset, proc_index, table->proc_index);
+      DynArr *exp_gen =
+          generate_code_from_expression(st.u.assign_statement.exp, table);
+      gen = dyn_arr_concat(gen, exp_gen);
+      append_byte(gen, storeVal);
       break;
     }
     case STATEMENT_CALL_PROC: {
