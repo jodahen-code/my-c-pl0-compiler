@@ -66,3 +66,47 @@ void free_dyn_arr(DynArr *dyn_arr) {
   free(dyn_arr->elements);
   free(dyn_arr);
 }
+
+DynArr *dyn_arr_concat(DynArr *head, DynArr *tail) {
+  if (tail == NULL) {
+    return head;
+  } else if (head == NULL) {
+    return tail;
+  }
+
+  // head and tail are not NULL from here
+  if (head == tail) {
+    fprintf(stderr, "Cannot concatenate DynArr with itself\n");
+    exit(EXIT_FAILURE);
+  }
+
+  if (head->esize != tail->esize) {
+    fprintf(stderr, "Cannot concat two DynArr's of different element sizes\n");
+    exit(-3);
+  }
+
+  if (tail->size == 0) {
+    free_dyn_arr(tail);
+    return head;
+  } else if (head->size == 0) {
+    free_dyn_arr(head);
+    return tail;
+  }
+
+  // head elements must grow to fit all elements from tail
+  head->cap = 2 * (head->size + tail->size);
+  void *tmp = realloc(head->elements, head->cap * head->esize);
+  if (tmp == NULL) {
+    perror("realloc");
+    exit(-1);
+  }
+
+  head->elements = tmp;
+
+  memcpy((char *)head->elements + head->size * head->esize, tail->elements,
+         tail->size * tail->esize);
+
+  head->size += tail->size;
+  free_dyn_arr(tail);
+  return head;
+}
