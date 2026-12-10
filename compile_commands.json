@@ -6,10 +6,10 @@
       "-g",
       "dyn_arr.c",
       "-o",
-      "out/koma"
+      "bin/s87568_cpl032"
     ],
     "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
+    "output": "bin/s87568_cpl032"
   },
   {
     "file": "code_gen.c",
@@ -18,10 +18,10 @@
       "-g",
       "code_gen.c",
       "-o",
-      "out/koma"
+      "bin/s87568_cpl032"
     ],
     "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
+    "output": "bin/s87568_cpl032"
   },
   {
     "file": "semantic_static_analysis.c",
@@ -30,10 +30,10 @@
       "-g",
       "semantic_static_analysis.c",
       "-o",
-      "out/koma"
+      "bin/s87568_cpl032"
     ],
     "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
+    "output": "bin/s87568_cpl032"
   },
   {
     "file": "variable.c",
@@ -42,10 +42,10 @@
       "-g",
       "variable.c",
       "-o",
-      "out/koma"
+      "bin/s87568_cpl032"
     ],
     "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
+    "output": "bin/s87568_cpl032"
   },
   {
     "file": "condition.c",
@@ -54,10 +54,10 @@
       "-g",
       "condition.c",
       "-o",
-      "out/koma"
+      "bin/s87568_cpl032"
     ],
     "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
+    "output": "bin/s87568_cpl032"
   },
   {
     "file": "procedure.c",
@@ -66,10 +66,10 @@
       "-g",
       "procedure.c",
       "-o",
-      "out/koma"
+      "bin/s87568_cpl032"
     ],
     "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
+    "output": "bin/s87568_cpl032"
   },
   {
     "file": "statement.c",
@@ -78,10 +78,10 @@
       "-g",
       "statement.c",
       "-o",
-      "out/koma"
+      "bin/s87568_cpl032"
     ],
     "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
+    "output": "bin/s87568_cpl032"
   },
   {
     "file": "program.c",
@@ -90,10 +90,10 @@
       "-g",
       "program.c",
       "-o",
-      "out/koma"
+      "bin/s87568_cpl032"
     ],
     "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
+    "output": "bin/s87568_cpl032"
   },
   {
     "file": "stringlist.c",
@@ -102,10 +102,10 @@
       "-g",
       "stringlist.c",
       "-o",
-      "out/koma"
+      "bin/s87568_cpl032"
     ],
     "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
+    "output": "bin/s87568_cpl032"
   },
   {
     "file": "block.c",
@@ -114,10 +114,10 @@
       "-g",
       "block.c",
       "-o",
-      "out/koma"
+      "bin/s87568_cpl032"
     ],
     "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
+    "output": "bin/s87568_cpl032"
   },
   {
     "file": "expression.c",
@@ -126,10 +126,10 @@
       "-g",
       "expression.c",
       "-o",
-      "out/koma"
+      "bin/s87568_cpl032"
     ],
     "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
+    "output": "bin/s87568_cpl032"
   },
   {
     "file": "lex.yy.c",
@@ -138,10 +138,10 @@
       "-g",
       "lex.yy.c",
       "-o",
-      "out/koma"
+      "bin/s87568_cpl032"
     ],
     "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
+    "output": "bin/s87568_cpl032"
   },
   {
     "file": "grammar.tab.c",
@@ -150,9 +150,21 @@
       "-g",
       "grammar.tab.c",
       "-o",
-      "out/koma"
+      "bin/s87568_cpl032"
     ],
     "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
-    "output": "out/koma"
+    "output": "bin/s87568_cpl032"
+  },
+  {
+    "file": "parser.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "parser.c",
+      "-o",
+      "bin/s87568_cpl032"
+    ],
+    "directory": "/home/joda/Documents/Studium/7_WiSe2627/Compilerbau/beleg",
+    "output": "bin/s87568_cpl032"
   }
 ]

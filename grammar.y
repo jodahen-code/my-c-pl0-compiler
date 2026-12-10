@@ -1,6 +1,7 @@
 
 %code requires {
 #include "program.h"
+#include "parser.h"
 #include "procedure.h"
 #include "stringlist.h"
 #include "variable.h"
@@ -10,27 +11,16 @@
 }
 
 %{
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stdbool.h>
 #include "utlist.h"
+#include "lexer.h" // has all the flex definitions
 #include "program.h"
-#include "code_gen.h"
-#include "semantic_static_analysis.h"
+#include <stdlib.h>
 
-
-void yyerror(const char *s);
-int yylex(void);
-struct yy_buffer_state *yy_scan_string(char *str);
-void yy_delete_buffer(struct yy_buffer_state *buffer);
-
-/* Ergebnis pro Parse-Durchgang */
-Program *program;
+void yyerror(Program **program, const char *s);
 %}
 
-// %parse-param (ASTNode * root), if you want to give the head of the ast to yyparse as a param instead of a c global
-
+%parse-param { Program **program }
+%define parse.error detailed
 
 // union lands inside the tab.h file as the yylval union.
 // it gets the members literally as they are here.
@@ -81,8 +71,8 @@ Program *program;
 program :
         block '.'
         {
-          program = malloc(sizeof(Program));
-          program->main_block = $1;
+          *program = malloc(sizeof(Program));
+          (*program)->main_block = $1;
         }
         ;
 
@@ -470,35 +460,14 @@ condition: ODD expression
 
 %%
 
-int main() {
-  printf("Pl0 Interpreter.");
 
-  char buffer[1024];
-  while (1) {
-    printf("> ");
-    if (!fgets(buffer, sizeof(buffer), stdin))
-      break;
-    if (buffer[0] == '\n') {
-      printf("Ende.\n");
-      break;
-    }
+/* Re-include header for yyparse, yylex, yyerror declarations */
+#include "grammar.tab.h"
 
-    /* Jede Zeile aus String parsen */
-    struct yy_buffer_state *b = yy_scan_string(buffer);
-    if (yyparse() == 0) {
-      // print_program(program);
+int main(int argc, char *argv[]) {
+  return parse_from_file_or_stdin(argc, argv);
+}
 
-      SymbolTable* table = semantic_static_analysis(program);
-
-      // next steps with symbol table...
-      print_symbol_table(table, 0);
-
-      generate_code(program, table);
-      free_program(program);
-      free_symbol_table(table);
-    }
-    yy_delete_buffer(b);
-  }
-
-  return 0;
+void yyerror(Program **program, const char *s) {
+  fprintf(stderr, "Line %d: %s\n", yylineno, s);
 }
