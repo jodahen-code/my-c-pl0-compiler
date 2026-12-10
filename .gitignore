@@ -8,17 +8,19 @@
 lex.yy.c
 grammar.tab.c
 grammar.tab.h
+lexer.h
 
 # Object files
 *.o
 *.obj
 
 # Executables
-out/
+/out/
+/bin/
 *.out
 a.out
 beleg
-out.cl0
+*.cl0
 
 # IDE and editor files
 .idea/
