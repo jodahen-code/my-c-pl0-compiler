@@ -20,13 +20,15 @@ void yyerror(char *);
 "while" { return WHILE;}
 "do" { return DO;}
 "odd" { return ODD;}
-[a-zA-Z][a-zA-Z0-9_]* { 
+"repeat" { return REPEAT; }
+"until" { return UNTIL; }
+[a-zA-Z][a-zA-Z0-9_]* {
   yylval.string_val = strndup(yytext, yyleng); // duplicate string into yylval NEEDS TO BE FREED
   return IDENT;
   }
-[0-9]+ { 
-  yylval.int_val = atoi(yytext); 
-  return NUMBER; 
+[0-9]+ {
+  yylval.int_val = atoi(yytext);
+  return NUMBER;
   }
 
 \"[^"]*\" {

@@ -381,6 +381,7 @@ bool static_type_check_statement(Statement *st, SymbolTable *table) {
     break;
   }
   case STATEMENT_IF:
+  case STATEMENT_REPEAT_UNTIL:
   case STATEMENT_WHILE: {
     Condition *cond = st->u.control_flow.condition;
     StatementListNode *curr_st_node,

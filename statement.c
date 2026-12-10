@@ -125,6 +125,21 @@ Statement *new_while_statement(Condition *condition,
   return statement;
 }
 
+Statement *new_repeat_until_statement(Condition *condition,
+                                      StatementListNode *statement_list) {
+  Statement *statement = malloc(sizeof(Statement));
+  if (statement == NULL) {
+    perror("malloc");
+    return NULL;
+  }
+
+  statement->type = STATEMENT_REPEAT_UNTIL;
+  statement->u.control_flow.condition = condition;
+  statement->u.control_flow.statement_list = statement_list;
+
+  return statement;
+}
+
 void free_statement(Statement *statement) {
   if (statement == NULL) {
     return;
@@ -148,9 +163,7 @@ void free_statement(Statement *statement) {
     free(statement->u.procedure_name);
     break;
   case STATEMENT_IF:
-    free_condition(statement->u.control_flow.condition);
-    free_statement_list(statement->u.control_flow.statement_list);
-    break;
+  case STATEMENT_REPEAT_UNTIL:
   case STATEMENT_WHILE:
     free_condition(statement->u.control_flow.condition);
     free_statement_list(statement->u.control_flow.statement_list);
@@ -190,6 +203,9 @@ void print_statement(Statement *statement, int indent) {
   case STATEMENT_WHILE:
     printf("while statement:\n");
     break;
+  case STATEMENT_REPEAT_UNTIL:
+    printf("repeat until statement:\n");
+    break;
   }
 
   // Print type-specific info with one more indent
@@ -217,14 +233,7 @@ void print_statement(Statement *statement, int indent) {
     printf("procedure name: \"%s\"\n", statement->u.procedure_name);
     break;
   case STATEMENT_IF:
-    print_indent(next_indent);
-    printf("condition:\n");
-    print_condition(statement->u.control_flow.condition, next_indent + 1);
-    print_indent(next_indent);
-    printf("body:\n");
-    print_statement_list(statement->u.control_flow.statement_list,
-                         next_indent + 1);
-    break;
+  case STATEMENT_REPEAT_UNTIL:
   case STATEMENT_WHILE:
     print_indent(next_indent);
     printf("condition:\n");

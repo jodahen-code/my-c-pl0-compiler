@@ -1,10 +1,9 @@
 #ifndef STATEMENT_H
 #define STATEMENT_H
 
-#include <stdbool.h>
-#include "expression.h"
 #include "condition.h"
-
+#include "expression.h"
+#include <stdbool.h>
 
 // forward decl
 typedef struct StatementList StatementListNode;
@@ -16,21 +15,22 @@ typedef enum {
   STATEMENT_ASSIGN_VAR,
   STATEMENT_CALL_PROC,
   STATEMENT_IF,
-  STATEMENT_WHILE
+  STATEMENT_WHILE,
+  STATEMENT_REPEAT_UNTIL,
 } StatementType;
 
 typedef struct Statement {
   StatementType type;
 
   union {
-    Expression * exp; // for print expression value
-    char *var_name; // for input into var.
-    char *str_to_print; 
+    Expression *exp; // for print expression value
+    char *var_name;  // for input into var.
+    char *str_to_print;
     struct {
       char *var_name;
-      Expression *exp; 
+      Expression *exp;
     } assign_statement;
-    char *procedure_name; // for call procedure statement 
+    char *procedure_name; // for call procedure statement
     struct {
       Condition *condition;
       StatementListNode *statement_list;
@@ -44,16 +44,19 @@ typedef struct StatementList {
   struct StatementList *next; /* needed for singly- or doubly-linked lists */
 } StatementListNode;
 
-
 StatementListNode *new_statement_list_item(Statement *statement);
 
-Statement *new_print_expression_val(Expression* exp);
+Statement *new_print_expression_val(Expression *exp);
 Statement *new_get_input_statement(char *var_name);
 Statement *new_print_str_statement(char *str_to_print);
 Statement *new_assign_var_statement(char *var_name, Expression *exp);
 Statement *new_call_proc_statement(char *procedure_name);
-Statement *new_if_statement(Condition *condition, StatementListNode *statement_list);
-Statement *new_while_statement(Condition *condition, StatementListNode *statement_list);
+Statement *new_if_statement(Condition *condition,
+                            StatementListNode *statement_list);
+Statement *new_while_statement(Condition *condition,
+                               StatementListNode *statement_list);
+Statement *new_repeat_until_statement(Condition *condition,
+                                      StatementListNode *statement_list);
 
 void free_statement_list(StatementListNode *list_head);
 void free_statement(Statement *statement);

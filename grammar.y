@@ -69,7 +69,7 @@ Program *program;
 %token <int_val> NUMBER
 
 
-%token EOL CONST BLOCK_BEGIN BLOCK_END CALL VAR PROCEDURE IF THEN DO WHILE ODD
+%token EOL CONST BLOCK_BEGIN BLOCK_END CALL VAR PROCEDURE IF THEN DO WHILE ODD REPEAT UNTIL
 
 %left '+' '-'
 %left '*' '/'
@@ -411,6 +411,13 @@ statement:
          | WHILE condition DO statement
          {
           Statement *st = new_while_statement($2, $4);
+          StatementListNode* list_head = NULL;
+          DL_APPEND(list_head, new_statement_list_item(st));
+          $$ = list_head;
+         }
+         | REPEAT statement UNTIL condition
+         {
+          Statement *st = new_repeat_until_statement($4, $2);
           StatementListNode* list_head = NULL;
           DL_APPEND(list_head, new_statement_list_item(st));
           $$ = list_head;

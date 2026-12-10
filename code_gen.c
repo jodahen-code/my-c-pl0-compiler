@@ -389,6 +389,26 @@ DynArr *generate_code_from_statement_list(StatementListNode *list_head,
 
       break;
     }
+    case STATEMENT_REPEAT_UNTIL: {
+      // 1. append statement code first
+      // 2. append condition code
+      // 3. append a jnot that jmps all the way to the start of the statement
+      // code (statemnt bytes + condition bytes + jnot bytes), so jumps back as
+      // long as the condition is false.
+      DynArr *cond =
+          generate_code_from_condition(st.u.control_flow.condition, table);
+      DynArr *repeat_until_st = generate_code_from_statement_list(
+          st.u.control_flow.statement_list, table);
+      uint16_t cond_size = cond->size;
+      uint16_t st_size = repeat_until_st->size;
+
+      gen = dyn_arr_concat(gen, repeat_until_st);
+      gen = dyn_arr_concat(gen, cond);
+
+      append_byte(gen, jnot);
+      append_uint16(gen, -(JNOT_CMD_SIZE + cond_size + st_size));
+      break;
+    }
     }
   }
 

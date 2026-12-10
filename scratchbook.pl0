@@ -82,7 +82,7 @@ var i,d; begin d:= -13+d; !d end.
 var i,d; begin d:= +13+d; !d end.
 var i,d; begin d:=---3+2-1--2; d:= d*-2; !d end.
 
-
+var i; begin repeat i := i+1 until i=10; !i end.
 
 
 begin if 3 < 4 then !"hi"; !"jo" end.
