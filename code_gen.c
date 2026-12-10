@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/types.h>
 
 #define PL0_BYTES_FOR_INT 4
@@ -163,6 +164,12 @@ DynArr *generate_code_from_statement_list(StatementListNode *list_head,
     }
     case STATEMENT_PRINT_STR: {
       // putstr and then the bytes of the string finishing with the \0
+      append_byte(gen, putStrg);
+      char *str_to_print = st.u.str_to_print;
+      for (int i = 0; i < strlen(str_to_print); i++) {
+        append_byte(gen, str_to_print[i]);
+      }
+      append_byte(gen, 0);
       break;
     }
     case STATEMENT_ASSIGN_VAR: {
@@ -207,6 +214,7 @@ void append_entry_proc(DynArr *arr, uint16_t size, uint16_t index,
 // 4. Generate the Code for this procedures statement list.
 // 5. Use the size of the Code of the statement list. Generate the Entryproc
 // header and append the code of the statement list.
+// 6. Append returnproc
 //
 DynArr *generate_code_for_proc(Block *proc_block, SymbolTable *table) {
   DynArr *gen = new_dyn_arr(sizeof(char), 8);
@@ -293,6 +301,8 @@ DynArr *generate_code_for_proc(Block *proc_block, SymbolTable *table) {
 
   // write statement list generated code to gen
   gen = dyn_arr_concat(gen, st_list_gen);
+
+  append_byte(gen, retProc);
 
   return gen;
 }
