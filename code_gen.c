@@ -355,6 +355,7 @@ DynArr *generate_code_from_statement_list(StatementListNode *list_head,
       append_byte(gen, jnot);
       append_uint16(gen, if_st->size);
       gen = dyn_arr_concat(gen, if_st);
+      break;
     }
     case STATEMENT_WHILE: {
       // 1. generate condition code
@@ -535,7 +536,19 @@ DynArr *generate_code_for_proc(Block *proc_block, SymbolTable *table) {
   return gen;
 }
 
-void generate_code(Program *program, SymbolTable *table) {
+static void write_cl0_file(DynArr *generated_cl0, const char *output_filename) {
+  FILE *f = fopen(output_filename, "wb");
+  if (f == NULL) {
+    perror("fopen");
+    exit(-2);
+  }
+  fwrite(generated_cl0->elements, 1, generated_cl0->size * generated_cl0->esize,
+         f);
+  fclose(f);
+}
+
+void generate_code(Program *program, SymbolTable *table,
+                   const char *output_filename) {
   if (program == NULL || table == NULL) {
     printf("Could not generate any code. program or symbol table was null");
     return;
@@ -571,15 +584,7 @@ void generate_code(Program *program, SymbolTable *table) {
     append_uint32(generated_cl0, curr->key);
   }
 
-  // write the binary
-  FILE *f = fopen("out.cl0", "wb");
-  if (f == NULL) {
-    perror("fopen");
-    exit(-2);
-  }
-  fwrite(generated_cl0->elements, 1, generated_cl0->size * generated_cl0->esize,
-         f);
-
-  fclose(f);
+  write_cl0_file(generated_cl0,
+                 output_filename == NULL ? "out.cl0" : output_filename);
   free_int_to_uint16_lookup(const_val_to_index_lookup);
 }
