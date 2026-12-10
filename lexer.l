@@ -8,7 +8,7 @@ void yyerror(char *);
 %option yylineno
 
 %%
-[y=;,\.\?!\*\-\+/:<>#\(\)] { /*printf("Just gonna give it to ya: %c %d \n", *yytext, *yytext);*/ return *yytext; }
+[=;,\.\?!\*\-\+/:<>#\(\)] { /*printf("Just gonna give it to ya: %c %d \n", *yytext, *yytext);*/ return *yytext; }
 "const"     { return CONST; }
 "var"     { return VAR; }
 "begin"     { return BLOCK_BEGIN; }
