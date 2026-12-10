@@ -362,8 +362,10 @@ DynArr *generate_code_for_proc(Block *proc_block, SymbolTable *table) {
   DynArr *st_list_gen =
       generate_code_from_statement_list(proc_block->statement_list_head, table);
 
-  // Write entryProc to gen
-  table->proc_size_bytes = st_list_gen->size;
+  // Write entryProc to gen.
+	// Size is:
+	//   Entryprocbytes + statements bytes + ReturnProc byte
+  table->proc_size_bytes = 7 + st_list_gen->size + 1;
   // stackoffset points to the next free index of the procedures stackspace
   // which is consequently equal the amount of Bytes needed for all local
   // variables
