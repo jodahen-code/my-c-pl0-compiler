@@ -3,10 +3,8 @@ var x;
 begin
   x := 1;
   begin
-    var x;
     x := 2;
     begin
-      var x;
       x := 3;
       !x
     end;

@@ -1,0 +1,18 @@
+var a,fak;
+procedure p1;
+  var b,c;
+  begin
+    b := a;
+    a := a-1;
+    c := a;
+    !c;
+    if c>1 then call p1;
+    fak := fak*b;
+    !fak
+  end;
+begin
+  ?a;
+  fak := 1;
+  call p1;
+  !fak
+end.

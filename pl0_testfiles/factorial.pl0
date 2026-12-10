@@ -13,7 +13,7 @@ begin
 end;
 
 begin
-  n := 5;
+  n := 6;
   result := 1;
   call factorial;
   !result

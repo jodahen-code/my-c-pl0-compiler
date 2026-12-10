@@ -1,0 +1,13 @@
+var i;
+
+begin
+repeat
+  begin
+    i := i+1;
+    !i;
+  end
+until i=10;
+
+!i
+
+end.

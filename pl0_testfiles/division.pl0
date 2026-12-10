@@ -3,10 +3,13 @@ var a, b, quotient, remainder;
 begin
   a := 100;
   b := 7;
+
   quotient := a / b;
 
   remainder := a - (quotient * b);
 
+  !"quotient of 100/7";
   !quotient;
+  !"remainder";
   !remainder
 end.

@@ -2,8 +2,13 @@ var n;
 
 begin
   n := 7;
+  !"is 7 odd?";
   if odd n then
-    !1
-  else
-    !0
+    !"YES";
+
+  !"Is 8 odd?";
+  if odd n+1 then
+    !"YES";
+
+    !"NO"
 end.

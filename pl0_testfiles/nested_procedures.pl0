@@ -1,11 +1,11 @@
 var x;
 
-procedure inner;
-begin
-  x := x + 1
-end;
 
 procedure outer;
+  procedure inner;
+  begin
+    x := x + 1
+  end;
 begin
   call inner;
   x := x * 2

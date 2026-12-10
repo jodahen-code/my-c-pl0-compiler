@@ -5,7 +5,8 @@
 /collections_example.*
 
 # generated test files
-/pl0_testfiles/*.out.txt
+/pl0_testfiles/**/*.out.txt
+
 
 # Generated files from flex/bison
 lex.yy.c
