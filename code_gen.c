@@ -21,6 +21,10 @@
 
 #define PL0_BYTES_FOR_INT 4
 #define CL0_ADDR_SPACE_BYTES 4
+#define JMP_CMD_SIZE 3
+#define JNOT_CMD_SIZE 3
+#define ENTRY_PROC_CMD_SIZE 7
+#define RETURN_PROC_CMD_SIZE 1
 
 void append_var_val_push(DynArr *arr, uint16_t stackoffset,
                          uint16_t var_proc_index, uint16_t curr_proc_index);
@@ -273,7 +277,7 @@ void append_var_val_push(DynArr *arr, uint16_t stackoffset,
 
 DynArr *generate_code_from_statement_list(StatementListNode *list_head,
                                           SymbolTable *table) {
-  DynArr *gen = new_dyn_arr(sizeof(char), 0);
+  DynArr *gen = new_dyn_arr(sizeof(char), 8);
   StatementListNode *st_element;
   DL_FOREACH(list_head, st_element) {
     Statement st = *st_element->statement;
@@ -363,6 +367,25 @@ DynArr *generate_code_from_statement_list(StatementListNode *list_head,
       // 5. Append the extra jmp command, that offsets back to the start of the
       // condition, using the size of the statements, the size of the first jmp
       // and the size of the condition
+
+      DynArr *cond =
+          generate_code_from_condition(st.u.control_flow.condition, table);
+      uint16_t cond_size = cond->size;
+      gen = dyn_arr_concat(gen, cond);
+
+      DynArr *while_st = generate_code_from_statement_list(
+          st.u.control_flow.statement_list, table);
+
+      append_byte(gen, jnot);
+      // jnot over statement bytes + jmp command bytes
+      append_uint16(gen, while_st->size + JMP_CMD_SIZE);
+
+      gen = dyn_arr_concat(gen, while_st);
+
+      append_byte(gen, jmp);
+      // jmp back the sum of all previous
+      append_uint16(
+          gen, -(JMP_CMD_SIZE + while_st->size + JNOT_CMD_SIZE + cond_size));
 
       break;
     }
@@ -476,7 +499,8 @@ DynArr *generate_code_for_proc(Block *proc_block, SymbolTable *table) {
   // Write entryProc to gen.
   // Size is:
   //   Entryprocbytes + statements bytes + ReturnProc byte
-  table->proc_size_bytes = 7 + st_list_gen->size + 1;
+  table->proc_size_bytes =
+      ENTRY_PROC_CMD_SIZE + st_list_gen->size + RETURN_PROC_CMD_SIZE;
   // stackoffset points to the next free index of the procedures stackspace
   // which is consequently equal the amount of Bytes needed for all local
   // variables

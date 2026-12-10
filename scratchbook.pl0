@@ -88,6 +88,9 @@ var i,d; begin d:=---3+2-1--2; d:= d*-2; !d end.
 begin if 3 < 4 then !"hi"; !"jo" end.
 begin if 3 # 3 then !"hi"; !"jo" end.
 
+begin if 3 # 3 then !"hi"; !"jo" end.
+
+var i; begin i := 0; while i < 10 do i:=i+1; !i end.
 
 
 # General examples
