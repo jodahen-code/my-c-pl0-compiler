@@ -336,11 +336,21 @@ DynArr *generate_code_from_statement_list(StatementListNode *list_head,
     }
     case STATEMENT_IF: {
       // generate condition code
-      // generate the statement code for the statements if the condition is true
+      // generate the statement code for the statements for when the condition
+      // is true
       // with the size of that statement gen, append a jmp command to the
       // condition code that skips all these statements if condition is not true
       // then append the statement gen
-      break;
+
+      gen = dyn_arr_concat(gen, generate_code_from_condition(
+                                    st.u.control_flow.condition, table));
+
+      DynArr *if_st = generate_code_from_statement_list(
+          st.u.control_flow.statement_list, table);
+
+      append_byte(gen, jnot);
+      append_uint16(gen, if_st->size);
+      gen = dyn_arr_concat(gen, if_st);
     }
     case STATEMENT_WHILE: {
       // 1. generate condition code
