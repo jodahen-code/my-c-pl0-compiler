@@ -223,6 +223,7 @@ DynArr *generate_code_from_condition(Condition *cond, SymbolTable *table) {
         gen, generate_code_from_expression(
                  cond->left == NULL ? cond->right : cond->left, table));
     append_byte(gen, odd);
+    break;
   }
   default: {
     // generate code for left expression -> will yield a value to the stack
@@ -232,6 +233,7 @@ DynArr *generate_code_from_condition(Condition *cond, SymbolTable *table) {
     gen =
         dyn_arr_concat(gen, generate_code_from_expression(cond->right, table));
     append_binary_bool_op(gen, cond->op);
+    break;
   }
   }
   return gen;
