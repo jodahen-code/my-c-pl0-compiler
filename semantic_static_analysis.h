@@ -26,7 +26,10 @@ typedef struct VariableHashEntry {
 
   union {
     uint16_t const_index;
-    uint16_t stack_offset;
+    struct {
+      uint16_t stack_offset;
+      uint16_t proc_index;
+    } proc_addr;
   } addr;
   UT_hash_handle hh;
 } VariableHashEntry;
@@ -54,5 +57,8 @@ SymbolTable *semantic_static_analysis(Program *program);
 
 void free_symbol_table(SymbolTable *table);
 void print_symbol_table(SymbolTable *table, int indent);
+
+VariableHashEntry *find_var_in_scope(SymbolTable *table, Identifier ident);
+ProcHashEntry *find_proc_in_scope(SymbolTable *table, Identifier ident);
 
 #endif // SEMANTIC_STATIC_ANALYSIS_H

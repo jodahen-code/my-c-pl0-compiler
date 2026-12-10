@@ -22,8 +22,6 @@ Type get_typeof_expression(Expression *exp);
 Type eval_expression(Expression *exp, SymbolTable *table);
 bool eval_condition(Condition *cond, SymbolTable *table);
 
-VariableHashEntry *find_var_in_scope(SymbolTable *table, Identifier ident);
-ProcHashEntry *find_proc_in_scope(SymbolTable *table, Identifier ident);
 
 SymbolTable *new_symbol_table_from_program_ast(Program *program) {
   return new_symbol_table_from_block(program->main_block, NULL);
