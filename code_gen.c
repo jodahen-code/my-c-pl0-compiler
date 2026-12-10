@@ -3,6 +3,7 @@
 #include "code_gen.h"
 #include "block.h"
 #include "code.h"
+#include "condition.h"
 #include "dyn_arr.h"
 #include "expression.h"
 #include "procedure.h"
@@ -113,6 +114,37 @@ void append_binary_exp_op(DynArr *arr, BinaryOp op) {
   }
 }
 
+void append_binary_bool_op(DynArr *arr, BoolOp op) {
+  switch (op) {
+  case BOOL_OP_EQUALS: {
+    append_byte(arr, cmpEQ);
+    break;
+  }
+  case BOOL_OP_NOT_EQUALS: {
+    append_byte(arr, cmpNE);
+    break;
+  }
+  case BOOL_OP_LOWER: {
+    append_byte(arr, cmpLT);
+    break;
+  }
+  case BOOL_OP_GREATER: {
+    append_byte(arr, cmpGT);
+    break;
+  }
+  case BOOL_OP_LOWER_EQ: {
+    append_byte(arr, cmpLE);
+    break;
+  }
+  case BOOL_OP_GREATER_EQ: {
+    append_byte(arr, cmpGE);
+    break;
+  }
+  default:
+    break;
+  }
+}
+
 void append_unary_exp_op(DynArr *arr, UnaryOp op) {
   switch (op) {
   case U_OP_MINUS: {
@@ -173,6 +205,7 @@ DynArr *generate_code_from_expression(Expression *exp, SymbolTable *table) {
 }
 
 DynArr *generate_code_from_condition(Condition *cond, SymbolTable *table) {
+  DynArr *gen = new_dyn_arr(sizeof(char), 8);
   switch (cond->op) {
     // NOTE:
     // odd condition is the only unary boolean operation
@@ -182,14 +215,22 @@ DynArr *generate_code_from_condition(Condition *cond, SymbolTable *table) {
   case BOOL_OP_ODD: {
     // generate code for expression
     // append the odd command
+    gen = dyn_arr_concat(
+        gen, generate_code_from_expression(
+                 cond->left == NULL ? cond->right : cond->left, table));
+    append_byte(gen, odd);
   }
   default: {
     // generate code for left expression -> will yield a value to the stack
     // generate code for right expression -> will yield a value to the stack
     // append the binary boolean operation (own fn)
+    gen = dyn_arr_concat(gen, generate_code_from_expression(cond->left, table));
+    gen =
+        dyn_arr_concat(gen, generate_code_from_expression(cond->right, table));
+    append_binary_bool_op(gen, cond->op);
   }
   }
-  return NULL;
+  return gen;
 }
 
 // finds  whether the variable is local, global or main and
@@ -423,8 +464,8 @@ DynArr *generate_code_for_proc(Block *proc_block, SymbolTable *table) {
       generate_code_from_statement_list(proc_block->statement_list_head, table);
 
   // Write entryProc to gen.
-	// Size is:
-	//   Entryprocbytes + statements bytes + ReturnProc byte
+  // Size is:
+  //   Entryprocbytes + statements bytes + ReturnProc byte
   table->proc_size_bytes = 7 + st_list_gen->size + 1;
   // stackoffset points to the next free index of the procedures stackspace
   // which is consequently equal the amount of Bytes needed for all local
