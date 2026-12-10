@@ -434,7 +434,6 @@ expression:
             $$ = new_unary_expression(U_OP_MINUS, $2);
           }
           | '+' expression %prec UPLUS  { /*context dependent higher precedence*/
-                printf("I AM UNARY +\n");
                 $$ = new_unary_expression(U_OP_PLUS, $2);
             }
           | IDENT {$$=new_variable_expression($1); free($1);}
