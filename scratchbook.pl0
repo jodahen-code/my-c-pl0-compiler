@@ -62,9 +62,11 @@ That error is hanlded inside the expression though.
 # Working examples
 
 
-var l,ll,lll;const imn=19,i=8,ba=9; procedure p1; var p,pp,ppp,pppp; const u=3, ls=19, gog=19092; procedure p11; var k,kk,kkk,kkkk,kkkkk; const kaa = 19, hola=80000;; ; .
+var l,ll,lll;const imn=19,i=8,ba=9; procedure p1; var p,pp,ppp,pppp; const u=3, ls=19, gog=19092; procedure p11; var k,kk,kkk,kkkk,kkkkk; const kaa = 19, hola=80000;;  ; begin  l := 1; !l; ?lll end .
 
 
+
+var l; begin !l end.
 
 
 
