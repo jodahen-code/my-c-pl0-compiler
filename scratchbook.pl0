@@ -75,6 +75,8 @@ procedure p1; ; call p1.
 
 var i,d; d:= 13+d.
 
+var i,d; begin d:= 13+d; !d end.
+
 
 # General examples
 var lol; const df = 1002; .

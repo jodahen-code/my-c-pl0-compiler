@@ -4,6 +4,7 @@
 #include "block.h"
 #include "code.h"
 #include "dyn_arr.h"
+#include "expression.h"
 #include "procedure.h"
 #include "semantic_static_analysis.h"
 #include "statement.h"
@@ -19,6 +20,9 @@
 
 #define PL0_BYTES_FOR_INT 4
 #define CL0_ADDR_SPACE_BYTES 4
+
+void append_var_val_push(DynArr *arr, uint16_t stackoffset,
+                         uint16_t var_proc_index, uint16_t curr_proc_index);
 
 static uint16_t proc_count;
 static uint16_t const_count;
@@ -87,27 +91,85 @@ void append_uint32(DynArr *arr, uint32_t i) {
   append_byte(arr, (i >> 24) & 0xFF);
 }
 
+void append_binary_exp_op(DynArr *arr, BinaryOp op) {
+  switch (op) {
+
+  case BIN_OP_MUL: {
+    append_byte(arr, Mult);
+    break;
+  }
+  case BIN_OP_DIV: {
+    append_byte(arr, Div);
+    break;
+  }
+  case BIN_OP_ADD: {
+    append_byte(arr, Add);
+    break;
+  }
+  case BIN_OP_SUB: {
+    append_byte(arr, Sub);
+    break;
+  }
+  }
+}
+
+void append_unary_exp_op(DynArr *arr, UnaryOp op) {
+  switch (op) {
+  case U_OP_MINUS: {
+    append_byte(arr, vzMinus);
+    break;
+  }
+  case U_OP_PLUS: {
+    // +expression is equal to just expression.
+    // So don't do anythin
+    break;
+  }
+  }
+}
+
 DynArr *generate_code_from_expression(Expression *exp, SymbolTable *table) {
+  DynArr *gen = new_dyn_arr(sizeof(char), 8);
   switch (exp->type) {
   case BINARY_EXPRESSION: {
     // generate code for left expression -> will yield a value to the stack
     // generate code for right expression -> will yield a value to the stack
     // append the binary operation
+
+    gen = dyn_arr_concat(
+        gen, generate_code_from_expression(exp->u.binary.left, table));
+    gen = dyn_arr_concat(
+        gen, generate_code_from_expression(exp->u.binary.right, table));
+    append_binary_exp_op(gen, exp->u.binary.op);
+    break;
   }
   case UNARY_EXPRESSION: {
     // generate code for the expression
     // append the unary operation
+    gen = dyn_arr_concat(
+        gen, generate_code_from_expression(exp->u.unary.exp, table));
+    append_unary_exp_op(gen, exp->u.unary.op);
+    break;
   }
   case VARIABLE_EXPRESSION: {
     // Push the value of the variable onto the stack
+    VariableHashEntry *entry = find_var_in_scope(table, exp->u.var_name);
+    uint16_t stackoffset = entry->addr.proc_addr.stack_offset;
+    uint16_t proc_index = entry->addr.proc_addr.proc_index;
+
+    append_var_val_push(gen, stackoffset, proc_index, table->proc_index);
+    break;
   }
   case INT_LITERTAL_EXPRESSION: {
     // get the const index of this Int literal
     // append push const with const index parameter
+    uint16_t index = get_const_val_index(exp->u.int_val);
+    append_byte(gen, puConst);
+    append_uint16(gen, index);
+    break;
   }
   }
 
-  return NULL;
+  return gen;
 }
 
 DynArr *generate_code_from_condition(Condition *cond, SymbolTable *table) {
@@ -134,7 +196,6 @@ DynArr *generate_code_from_condition(Condition *cond, SymbolTable *table) {
 // generates the according commands to push the addr of a variable
 void append_var_adr_push(DynArr *arr, uint16_t stackoffset,
                          uint16_t var_proc_index, uint16_t curr_proc_index) {
-  uint16_t bytes_generated = 0;
   if (var_proc_index == curr_proc_index) {
     // var is local
     append_byte(arr, puAdrVrLocl);
@@ -153,7 +214,6 @@ void append_var_adr_push(DynArr *arr, uint16_t stackoffset,
 
 void append_var_val_push(DynArr *arr, uint16_t stackoffset,
                          uint16_t var_proc_index, uint16_t curr_proc_index) {
-  uint16_t bytes_generated = 0;
   if (var_proc_index == curr_proc_index) {
     // var is local
     append_byte(arr, puValVrLocl);
