@@ -137,7 +137,11 @@ bool generate_code_for_proc(Block *proc_block, SymbolTable *table) {
     if (var_entry->is_const) {
       var_entry->addr.const_index = get_const_val_index(var_entry->as.int_val);
     } else {
-      var_entry->addr.stack_offset = stackoffset;
+      var_count++;
+      var_entry->addr.proc_addr.stack_offset = stackoffset;
+      // save the procedure index of where this variable was declared. We need
+      // this for push global var
+      var_entry->addr.proc_addr.proc_index = table->proc_index;
       switch (var_entry->type) {
       case TYPE_INT: {
         stackoffset += PL0_BYTES_FOR_INT;
@@ -147,7 +151,6 @@ bool generate_code_for_proc(Block *proc_block, SymbolTable *table) {
         break;
       }
     }
-    var_count++;
   }
   // var count finished so set it
   table->amount_local_variables = var_count;
